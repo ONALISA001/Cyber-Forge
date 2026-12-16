@@ -37,15 +37,12 @@
 
 2. **Get the Video ID**: Copy the ID from the URL (the characters after `v=`)
 
-3. **Update videos.ts**: Edit `src/data/videos.ts` and replace the `youtubeId` value:
+3. **Add it to a course module**: Course content lives in `src/data/beginner-courses.ts`, `intermediate-courses.ts` and `advanced-courses.ts`. Find the module and add the ID to its `youtubeIds` list:
    ```typescript
    {
-     id: 'subnet-1',
-     youtubeId: 'YOUR_VIDEO_ID_HERE',  // Replace this
-     title: 'Video Title',
-     creator: 'Creator Name',
-     duration: 'HH:MM',
-     keyPoints: ['Point 1', 'Point 2']
+     title: 'Module title',
+     // ...
+     youtubeIds: ['YOUR_VIDEO_ID_HERE', 'ANOTHER_ID'],
    }
    ```
 
