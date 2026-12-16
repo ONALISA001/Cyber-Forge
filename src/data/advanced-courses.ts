@@ -19,6 +19,7 @@ export const advancedCourses: Course[] = [
     modules: [
       {
         title: 'Pentest Methodology',
+        youtubeIds: ['-LevHAzXgFs', '8a1yTN2kFNw'],
         duration: '5 hours',
         overview: 'This module establishes the foundational methodologies and frameworks that guide professional penetration testing engagements. Students will learn how to scope engagements, understand rules of engagement, and follow structured approaches such as PTES, OSSTMM, and the OWASP Testing Guide. Legal and ethical considerations are emphasized throughout.',
         topics: [
@@ -62,6 +63,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Reconnaissance & OSINT',
+        youtubeIds: ['PK4gZLXj5Hk', 'TYAycw0OpWE'],
         duration: '6 hours',
         overview: 'Master the art of information gathering using both passive and active reconnaissance techniques. This module covers Open Source Intelligence (OSINT) collection, DNS enumeration, social engineering reconnaissance, and attack surface mapping. Students will learn to build comprehensive target profiles before any scanning begins.',
         topics: [
@@ -111,6 +113,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Scanning & Enumeration',
+        youtubeIds: ['4t4kBkMsDbQ', 'W0KRYkZppIw'],
         duration: '6 hours',
         overview: 'Learn to systematically discover and enumerate live hosts, open ports, running services, and potential vulnerabilities across target networks. This module covers both automated and manual scanning techniques using industry-standard tools, along with strategies for evading detection during the scanning phase.',
         topics: [
@@ -159,6 +162,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Exploitation Techniques',
+        youtubeIds: ['8lR27r8Y_ik', 'bBut8D7usKA'],
         duration: '7 hours',
         overview: 'Dive deep into exploitation techniques for networks, services, and operating systems. Students will learn to use Metasploit Framework, manual exploitation methods, and custom exploit modification to gain initial access to target systems. The module emphasizes understanding exploit mechanics rather than simply running automated tools.',
         topics: [
@@ -208,6 +212,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Post-Exploitation',
+        youtubeIds: ['xsyeL6xWWy4', 'nbZ0xs6LKrE'],
         duration: '6 hours',
         overview: 'Learn critical post-exploitation techniques that transform initial access into comprehensive compromise. This module covers maintaining access, lateral movement, data exfiltration, pivoting through networks, and covering tracks—all essential skills for demonstrating the true business impact of vulnerabilities in professional penetration tests.',
         topics: [
@@ -257,6 +262,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Privilege Escalation',
+        youtubeIds: ['ZTnwg3qCdVM', 'uTcrbNBcoxQ'],
         duration: '6 hours',
         overview: 'Master privilege escalation techniques on both Windows and Linux operating systems. Students will learn to identify and exploit misconfigurations, vulnerable services, kernel exploits, and design flaws to elevate from standard user to root or SYSTEM-level access using both manual enumeration and automated tools.',
         topics: [
@@ -306,6 +312,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Web Application Testing',
+        youtubeIds: ['Jzr0Jdnq_EI', '1GJ_LwNw6sc'],
         duration: '7 hours',
         overview: 'Conduct comprehensive web application penetration tests following the OWASP Testing Guide methodology. This module covers the OWASP Top 10 vulnerabilities in depth, advanced exploitation techniques using Burp Suite Professional, and modern web application attack vectors including API security testing and client-side attacks.',
         topics: [
@@ -355,6 +362,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Report Writing',
+        youtubeIds: ['J34DnrX7dTo', 'EOoBAq6z4Zk'],
         duration: '2 hours',
         overview: 'Transform technical findings into professional, actionable penetration testing reports that drive remediation. This module covers report structure, writing for different audiences (technical and executive), risk rating methodologies, and delivering findings effectively to stakeholders.',
         topics: [
@@ -416,6 +424,7 @@ export const advancedCourses: Course[] = [
     modules: [
       {
         title: 'Advanced IR Techniques',
+        youtubeIds: ['VNp35Uw_bSM', 'N8nde4oPZ7U'],
         duration: '5 hours',
         overview: 'Elevate incident response capabilities with advanced techniques for handling sophisticated threats including APT groups, ransomware campaigns, and supply chain attacks. This module covers advanced containment strategies, threat hunting methodologies, and coordinating response across complex enterprise environments.',
         topics: [
@@ -460,6 +469,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Memory Forensics with Volatility',
+        youtubeIds: ['EqGoGwVCVwM', 'Uk3DEgY5Ue8'],
         duration: '6 hours',
         overview: 'Master memory forensics using the Volatility framework to analyze RAM captures for evidence of malware, rootkits, injected code, and attacker activities. This module covers memory acquisition, analysis techniques for Windows and Linux, and advanced detection of sophisticated in-memory threats that leave no disk artifacts.',
         topics: [
@@ -509,6 +519,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Disk Forensics',
+        youtubeIds: ['fEqx0MeCCHg', 'o6boK9dG-Lc'],
         duration: '5 hours',
         overview: 'Learn comprehensive disk forensics techniques to acquire, preserve, and analyze digital evidence from storage media. This module covers forensic imaging, file system analysis, data recovery and carving, artifact analysis across Windows and Linux systems, and anti-forensics detection.',
         topics: [
@@ -554,6 +565,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Network Forensics',
+        youtubeIds: ['0DuJnPxKfBg', 'Brx4cygfmg8'],
         duration: '5 hours',
         overview: 'Analyze network traffic captures to reconstruct attacker activities, identify data exfiltration, and extract indicators of compromise. This module covers packet-level analysis with Wireshark, flow-based analysis, protocol-specific investigation techniques, and network evidence correlation with other forensic data sources.',
         topics: [
@@ -603,6 +615,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Malware Analysis',
+        youtubeIds: ['sBuxwMAfGnI', '-cIxKeJp4xo'],
         duration: '6 hours',
         overview: 'Develop essential malware analysis skills covering both static and dynamic analysis techniques. Students will learn to safely handle malware samples, perform triage analysis for rapid classification, conduct in-depth static analysis using disassemblers, and observe malware behavior in controlled sandbox environments.',
         topics: [
@@ -652,6 +665,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Timeline Analysis',
+        youtubeIds: ['sAvyRwOmE10', '2SSZs7coCKQ'],
         duration: '4 hours',
         overview: 'Build comprehensive forensic timelines that reconstruct the sequence of events during a security incident. This module covers timeline creation from multiple data sources, super timeline generation using tools like Plaso/log2timeline, and analysis techniques for identifying attacker activities within potentially millions of timestamped events.',
         topics: [
@@ -696,6 +710,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Legal & Compliance Considerations',
+        youtubeIds: ['UtDWApdO8Zk', 'vimQuaC3RYM'],
         duration: '4 hours',
         overview: 'Navigate the legal and regulatory landscape surrounding digital forensics and incident response. This module covers evidence handling procedures, chain of custody requirements, privacy regulations, mandatory breach notification obligations, and working with law enforcement during cybersecurity incidents.',
         topics: [
@@ -740,6 +755,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Expert Witness Preparation',
+        youtubeIds: ['s1JFPUr8KvA'],
         duration: '5 hours',
         overview: 'Prepare to serve as an expert witness in legal proceedings involving digital forensics evidence. This module covers the qualifications and responsibilities of expert witnesses, testimony preparation, courtroom procedures, and techniques for presenting complex technical findings to judges and juries in an understandable manner.',
         topics: [
@@ -807,6 +823,7 @@ export const advancedCourses: Course[] = [
     modules: [
       {
         title: 'Security Architecture Principles',
+        youtubeIds: ['jq_LZ1RFPfU', '3l8GwLv2f3E'],
         duration: '5 hours',
         overview: 'Establish foundational security architecture principles for cloud environments including defense in depth, least privilege, shared responsibility models, and threat modeling. This module bridges traditional security architecture with cloud-native design patterns to create resilient, secure systems.',
         topics: [
@@ -851,6 +868,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Zero Trust Architecture',
+        youtubeIds: ['yn6CPQ9RioA', 'FMMWSLIcaME'],
         duration: '5 hours',
         overview: 'Implement Zero Trust Architecture (ZTA) principles across cloud environments, moving beyond perimeter-based security to continuous verification of every user, device, and workload. This module covers ZTA frameworks, identity-centric security, micro-segmentation, and continuous adaptive trust evaluation.',
         topics: [
@@ -895,6 +913,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Infrastructure as Code Security',
+        youtubeIds: ['zWw2wuiKd5o', 'QaK3cou8PAU'],
         duration: '5 hours',
         overview: 'Secure Infrastructure as Code (IaC) pipelines to prevent misconfigurations from reaching production environments. This module covers static analysis of Terraform, CloudFormation, and ARM templates, policy-as-code frameworks, and integration of security scanning into CI/CD pipelines for shift-left security.',
         topics: [
@@ -939,6 +958,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Container & Kubernetes Security',
+        youtubeIds: ['oBf5lrmquYI', 'TlHvYWVUZyc'],
         duration: '5 hours',
         overview: 'Secure containerized applications and Kubernetes orchestration platforms against modern attack vectors. This module covers container image security, runtime protection, Kubernetes cluster hardening, network policies, RBAC configuration, and security monitoring for containerized workloads.',
         topics: [
@@ -988,6 +1008,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'DevSecOps Integration',
+        youtubeIds: ['nrhxNNH5lt0', 'J73MELGF6u0'],
         duration: '5 hours',
         overview: 'Integrate security seamlessly into DevOps pipelines and culture to achieve continuous security validation without slowing development velocity. This module covers security tooling integration, automated testing, security champions programs, and building a DevSecOps culture that makes security everyone\'s responsibility.',
         topics: [
@@ -1032,6 +1053,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Multi-Cloud Security',
+        youtubeIds: ['BcV5wHyMhfs', 'qkj5W98Xdvw'],
         duration: '5 hours',
         overview: 'Develop strategies for securing workloads across multiple cloud service providers while maintaining consistent security posture, visibility, and governance. This module covers multi-cloud identity federation, unified security monitoring, cross-cloud networking security, and compliance management across heterogeneous cloud environments.',
         topics: [
@@ -1076,6 +1098,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Cloud Security Automation',
+        youtubeIds: ['k7ju95jDxFA', '3IAOSWHCGQo'],
         duration: '5 hours',
         overview: 'Automate cloud security operations to achieve consistent, scalable security enforcement across cloud environments. This module covers security automation frameworks, automated remediation, event-driven security responses, and building custom security tooling using cloud-native services and serverless architectures.',
         topics: [
@@ -1142,6 +1165,7 @@ export const advancedCourses: Course[] = [
     modules: [
       {
         title: 'GRC Fundamentals',
+        youtubeIds: ['J6G8tBwCuAY', 'ev6tQbnI22Q'],
         duration: '4 hours',
         overview: 'Establish a foundational understanding of Governance, Risk, and Compliance as integrated disciplines that align cybersecurity programs with business objectives. This module covers the GRC framework, organizational structures, stakeholder management, and the business case for robust GRC programs.',
         topics: [
@@ -1186,6 +1210,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'NIST Cybersecurity Framework',
+        youtubeIds: ['pPPiaGU12Og', '_KXqDNVmpu8'],
         duration: '4 hours',
         overview: 'Master the NIST Cybersecurity Framework (CSF) as a foundational tool for assessing and improving organizational cybersecurity posture. This module covers the Framework Core functions, implementation tiers, profiles, and practical application of CSF for security program development and maturity assessment.',
         topics: [
@@ -1230,6 +1255,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'ISO 27001 / 27002',
+        youtubeIds: ['Ga4drOX7w3w', 'TBp0ig0NT2Y'],
         duration: '4 hours',
         overview: 'Understand and implement the ISO 27001 Information Security Management System (ISMS) and ISO 27002 security controls. This module covers ISMS establishment, Annex A controls implementation, certification preparation, and ongoing management system maintenance for organizations pursuing or maintaining ISO 27001 certification.',
         topics: [
@@ -1274,6 +1300,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Risk Assessment Methods',
+        youtubeIds: ['Ykx7t54y-oo', '9D_OwDKwbkA'],
         duration: '4 hours',
         overview: 'Master quantitative and qualitative risk assessment methodologies used in cybersecurity programs. This module covers risk identification, analysis, evaluation, and treatment using frameworks like NIST SP 800-30, FAIR, OCTAVE, and ISO 27005 to make informed decisions about security investments and risk acceptance.',
         topics: [
@@ -1322,6 +1349,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Compliance Management',
+        youtubeIds: ['IjJf4jLtONQ', 'JswwHeEqBIc'],
         duration: '3.5 hours',
         overview: 'Build and manage compliance programs that efficiently meet regulatory and contractual obligations while minimizing duplication of effort. This module covers compliance program design, evidence management, continuous compliance monitoring, and strategies for managing multiple overlapping compliance requirements.',
         topics: [
@@ -1366,6 +1394,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Policy Development',
+        youtubeIds: ['ZlKgMUOpMf8', 'wgzFoJ14iiI'],
         duration: '3.5 hours',
         overview: 'Develop comprehensive information security policies, standards, guidelines, and procedures that form the governance foundation of security programs. This module covers policy frameworks, writing techniques, stakeholder alignment, and policy lifecycle management including communication, training, and enforcement.',
         topics: [
@@ -1410,6 +1439,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Audit Preparation',
+        youtubeIds: ['oMM-pn2iZ18', '7TFK-VRt6l0'],
         duration: '3.5 hours',
         overview: 'Prepare for and successfully navigate internal and external security audits including SOC 2, ISO 27001, PCI DSS, and regulatory examinations. This module covers audit readiness assessment, evidence preparation, auditor interaction strategies, finding remediation, and continuous audit readiness maintenance.',
         topics: [
@@ -1454,6 +1484,7 @@ export const advancedCourses: Course[] = [
       },
       {
         title: 'Third-Party Risk Management',
+        youtubeIds: ['13KNjPexnEI', 'H3qQv_6FTwA'],
         duration: '3.5 hours',
         overview: 'Manage cybersecurity risks introduced by vendors, suppliers, and business partners through comprehensive third-party risk management (TPRM) programs. This module covers vendor assessment methodologies, contractual security requirements, continuous monitoring of third-party risks, and incident management involving third parties.',
         topics: [

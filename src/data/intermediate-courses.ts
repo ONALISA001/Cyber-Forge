@@ -21,6 +21,7 @@ export const intermediateCourses: Course[] = [
     modules: [
       {
         title: 'Introduction to SIEM',
+        youtubeIds: ['9RfsRn7m7OE', 'JEcETdy5WxU'],
         duration: '3 hours',
         overview: 'This module introduces Security Information and Event Management (SIEM) systems, their role in modern security operations centers, and how they aggregate and correlate log data from across an enterprise. You will learn about different SIEM architectures, deployment models, and how SIEM fits into the broader security monitoring ecosystem.',
         topics: [
@@ -68,6 +69,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Splunk Fundamentals',
+        youtubeIds: ['3CiRs6WaWaU', '-SXddlIZkUs'],
         duration: '4.5 hours',
         overview: 'Dive deep into Splunk, the industry-leading SIEM platform used by thousands of organizations worldwide. This module covers Splunk architecture, data ingestion, the Search Processing Language (SPL), and essential security use cases that SOC analysts encounter daily.',
         topics: [
@@ -121,6 +123,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'ELK Stack Overview',
+        youtubeIds: ['hO7HBVZJX_Q', 'wiQ8U5mFncw'],
         duration: '4 hours',
         overview: 'Explore the open-source ELK Stack (Elasticsearch, Logstash, Kibana) as a powerful alternative for security log management and analysis. This module covers the architecture of each component, deployment considerations, and how to use the stack for security monitoring and threat hunting.',
         topics: [
@@ -169,6 +172,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Log Sources & Parsing',
+        youtubeIds: ['EDru1LTYDJw', 'TlB-vGW-xLQ'],
         duration: '3.5 hours',
         overview: 'Understanding where security-relevant logs originate and how to parse them into structured, searchable data is fundamental to effective SIEM operations. This module covers the most critical log sources in enterprise environments, log formats, normalization strategies, and common parsing challenges.',
         topics: [
@@ -217,6 +221,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Writing Search Queries',
+        youtubeIds: ['GWl-TuAAF-k', 'tMacaM1I1CI'],
         duration: '4 hours',
         overview: 'Effective security analysis depends on the ability to write precise, efficient search queries that surface threats from massive volumes of log data. This module teaches advanced query techniques across major SIEM platforms, focusing on security-specific search patterns used in real-world threat hunting and investigations.',
         topics: [
@@ -266,6 +271,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Alert Rules & Correlation',
+        youtubeIds: ['nSOqU1iX5oQ', 'Esvve_BWmBw'],
         duration: '4 hours',
         overview: 'Transform raw log data into actionable security alerts through correlation rules, risk-based alerting, and tuning methodologies. This module teaches you to design detection logic that catches real threats while minimizing false positives, a critical skill that separates effective SOCs from overwhelmed ones.',
         topics: [
@@ -314,6 +320,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Dashboard Building',
+        youtubeIds: ['uQUAvY5M3RU', 'NUk22umpuGI'],
         duration: '3.5 hours',
         overview: 'Create effective security dashboards that provide SOC teams with real-time situational awareness, executive stakeholders with risk summaries, and analysts with investigation tools. This module covers dashboard design principles, implementation in Splunk and Kibana, and techniques for building actionable visual interfaces.',
         topics: [
@@ -357,6 +364,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Incident Investigation with SIEM',
+        youtubeIds: ['dIu0bvtGbmU', '2BOOl8_nwjQ'],
         duration: '3.5 hours',
         overview: 'Apply all previously learned SIEM skills in realistic incident investigation scenarios. This module walks through end-to-end investigations of common attack types using SIEM data, teaching the analytical methodology and query techniques that experienced SOC analysts use to triage alerts, scope incidents, and build investigation timelines.',
         topics: [
@@ -424,6 +432,7 @@ export const intermediateCourses: Course[] = [
     modules: [
       {
         title: 'IR Lifecycle Overview',
+        youtubeIds: ['X2UiMLxRdhE', '-uwENcQzXj8'],
         duration: '3 hours',
         overview: 'This module provides a comprehensive overview of the incident response lifecycle, covering the major frameworks that guide IR processes, the evolution of incident response as a discipline, and how modern organizations structure their IR capabilities to handle the increasing volume and sophistication of cyber threats.',
         topics: [
@@ -471,6 +480,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Preparation & Planning',
+        youtubeIds: ['CYFe16lCRMk', 'PhROeWMPBqU'],
         duration: '3.5 hours',
         overview: 'Preparation is the most critical phase of incident response — the work you do before an incident determines how effectively you respond during one. This module covers building IR plans, establishing communication procedures, preparing technical infrastructure, and conducting exercises to validate readiness.',
         topics: [
@@ -519,6 +529,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Detection & Analysis',
+        youtubeIds: ['OHkWXFheSKM', 'yviFcaNe0v4'],
         duration: '4 hours',
         overview: 'Detection and analysis is where incidents are identified, validated, and characterized. This module teaches the analytical skills needed to distinguish real attacks from false positives, assess incident scope and impact, and make critical triage decisions under pressure using SIEM data, endpoint telemetry, and network evidence.',
         topics: [
@@ -568,6 +579,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Containment Strategies',
+        youtubeIds: ['MsGl6lX-YaI', 'IRSQEO0koYY'],
         duration: '3.5 hours',
         overview: 'Containment is the critical phase where responders take action to stop an active attack from spreading while preserving evidence for investigation. This module covers short-term and long-term containment strategies, network isolation techniques, and the decision-making frameworks that guide containment actions under pressure.',
         topics: [
@@ -612,6 +624,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Eradication & Recovery',
+        youtubeIds: ['9X069Ez_hFg'],
         duration: '3.5 hours',
         overview: 'After containment stops the bleeding, eradication removes all traces of the adversary from the environment, and recovery restores systems to normal operations. This module covers root cause analysis, malware removal, system rebuilding, hardening measures, and the validation steps needed to confirm the threat is fully eliminated.',
         topics: [
@@ -656,6 +669,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Post-Incident Activities',
+        youtubeIds: ['TTJCecCcHw4'],
         duration: '3.5 hours',
         overview: 'Post-incident activities transform individual incidents into organizational learning opportunities. This module covers conducting effective lessons learned sessions, updating security controls based on findings, measuring IR performance through metrics, and building a continuous improvement cycle that strengthens the organization\'s security posture over time.',
         topics: [
@@ -700,6 +714,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'IR Documentation & Reporting',
+        youtubeIds: ['i-sML_BLGYc', '097y4P80WnI'],
         duration: '4 hours',
         overview: 'Effective documentation and reporting transform technical findings into actionable intelligence for diverse audiences. This module covers evidence documentation standards, timeline construction, technical report writing, executive briefings, and regulatory notification requirements that every incident responder must master.',
         topics: [
@@ -766,6 +781,7 @@ export const intermediateCourses: Course[] = [
     modules: [
       {
         title: 'What is Threat Intelligence?',
+        youtubeIds: ['86fruE9jkKk', 'vDygXGJzWCY'],
         duration: '2.5 hours',
         overview: 'This module introduces the discipline of cyber threat intelligence (CTI), its evolution from military intelligence concepts, and how organizations leverage threat intelligence to make informed security decisions. You will learn the different types of threat intelligence and how they serve various stakeholders across the organization.',
         topics: [
@@ -810,6 +826,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Intelligence Lifecycle',
+        youtubeIds: ['J7e74QLVxCk', 'Y95I2v5-GcI'],
         duration: '2.5 hours',
         overview: 'The intelligence lifecycle provides a systematic methodology for producing actionable threat intelligence from raw data. This module walks through each phase of the cycle — from planning and direction through collection, processing, analysis, dissemination, and feedback — with practical examples relevant to cybersecurity operations.',
         topics: [
@@ -854,6 +871,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'MITRE ATT&CK Framework',
+        youtubeIds: ['LCec9K0aAkM', 'Yxv1suJYMI8'],
         duration: '3 hours',
         overview: 'The MITRE ATT&CK framework is the de facto standard for describing adversary behavior in cybersecurity. This module provides deep, practical knowledge of the framework\'s structure, how to use it for threat modeling, detection engineering, gap analysis, and how to integrate ATT&CK into daily security operations.',
         topics: [
@@ -902,6 +920,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Indicators of Compromise (IoCs)',
+        youtubeIds: ['x72hG9GvkaQ', 'QZZcGXayk9I'],
         duration: '2.5 hours',
         overview: 'Indicators of Compromise are the observable artifacts that signal a potential security breach. This module teaches how to identify, validate, manage, and operationalize IoCs across security tools, while understanding their limitations and the shift toward behavior-based detection.',
         topics: [
@@ -946,6 +965,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Open Source Intelligence (OSINT)',
+        youtubeIds: ['YAngip_obiA', 'UW92Ys-LsLU'],
         duration: '3 hours',
         overview: 'Open Source Intelligence is the collection and analysis of publicly available information for security purposes. This module covers OSINT methodologies, tools, and techniques used by threat intelligence analysts to research threat actors, investigate infrastructure, and gather information about an organization\'s external attack surface.',
         topics: [
@@ -994,6 +1014,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Threat Intel Platforms',
+        youtubeIds: ['lCN4n8CNkNM', 'fP28LXD8IU8'],
         duration: '3 hours',
         overview: 'Threat Intelligence Platforms (TIPs) are the operational backbone of mature CTI programs, enabling automated collection, enrichment, analysis, and sharing of threat intelligence. This module covers platform selection, deployment, integration with security tools, and best practices for managing threat intelligence at scale.',
         topics: [
@@ -1038,6 +1059,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Writing Intel Reports',
+        youtubeIds: ['vwKlNZ6mxak', 'gqsE2coucjg'],
         duration: '3.5 hours',
         overview: 'The ability to produce clear, actionable threat intelligence reports is what transforms raw analysis into organizational value. This module covers report structures for different audiences, analytical writing techniques, confidence language, and best practices for delivering intelligence that drives security decisions.',
         topics: [
@@ -1101,6 +1123,7 @@ export const intermediateCourses: Course[] = [
     modules: [
       {
         title: 'Python Basics for Security',
+        youtubeIds: ['mRMmlo_Uqcs', '4pe1fn3Gus0'],
         duration: '5 hours',
         overview: 'This module introduces Python programming fundamentals through a security lens, teaching core language concepts using security-relevant examples and exercises. You will learn data types, control flow, functions, error handling, and object-oriented basics with practical applications in cybersecurity.',
         topics: [
@@ -1149,6 +1172,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Working with Files & APIs',
+        youtubeIds: ['tb8gHvYlCFs', '9N6a-VLBa2I'],
         duration: '5 hours',
         overview: 'Modern security operations require integrating with APIs and processing diverse file formats. This module covers interacting with security APIs (VirusTotal, Shodan, AbuseIPDB), handling common security file formats, and building automated enrichment pipelines that add context to security investigations.',
         topics: [
@@ -1197,6 +1221,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Network Scripting with Python',
+        youtubeIds: ['3QiPPX-KeSc', 'FGdiSJakIS4'],
         duration: '5 hours',
         overview: 'Network programming is a core skill for security professionals. This module covers socket programming, packet crafting and analysis with Scapy, network protocol implementation, and building custom network security tools that enable active reconnaissance, traffic analysis, and vulnerability testing.',
         topics: [
@@ -1245,6 +1270,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Bash Scripting Fundamentals',
+        youtubeIds: ['SPwyp2NG-bE', 'tK9Oc6AEnR4'],
         duration: '5 hours',
         overview: 'Bash scripting is essential for security professionals working in Linux environments, which dominate server infrastructure, cloud platforms, and security tooling. This module covers Bash fundamentals through a security lens, teaching you to automate system administration tasks, process security data, and build hardening scripts.',
         topics: [
@@ -1293,6 +1319,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Log Parsing & Analysis Scripts',
+        youtubeIds: ['UQQsYXa1EHs', 'ndoLTHtZX8Q'],
         duration: '5 hours',
         overview: 'Log analysis is a daily activity for security professionals, and scripting dramatically accelerates this work. This module teaches you to build custom log parsers in Python and Bash that handle real-world log formats, extract security-relevant events, perform statistical analysis, and generate actionable reports.',
         topics: [
@@ -1341,6 +1368,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Building a Port Scanner',
+        youtubeIds: ['d3D8PAZV51g', 't9EX2RAUoTU'],
         duration: '5 hours',
         overview: 'Building a port scanner from scratch is a rite of passage for security professionals that teaches network programming, protocol behavior, and scanning techniques. This module walks through building a progressively more sophisticated scanner, from basic TCP connect scanning to SYN scanning with service detection.',
         topics: [
@@ -1390,6 +1418,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Automating Security Checks',
+        youtubeIds: ['R9ojg881dLs', 'PXMJ6FS7llk'],
         duration: '5 hours',
         overview: 'Automation transforms manual security processes into consistent, repeatable workflows. This module covers building automated security checking frameworks that audit system configurations, verify compliance controls, scan for vulnerabilities, and integrate with CI/CD pipelines for continuous security validation.',
         topics: [
@@ -1457,6 +1486,7 @@ export const intermediateCourses: Course[] = [
     modules: [
       {
         title: 'Cloud Computing Overview',
+        youtubeIds: ['_a6us8kaq0g', '36zducUX16w'],
         duration: '3 hours',
         overview: 'This module provides a comprehensive introduction to cloud computing concepts, service models, deployment models, and the security landscape. Understanding cloud architecture and terminology is essential before diving into specific security controls and best practices.',
         topics: [
@@ -1501,6 +1531,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Shared Responsibility Model',
+        youtubeIds: ['U632-ND7dKQ', 'iODPCcQEPto'],
         duration: '3 hours',
         overview: 'The shared responsibility model is the foundational concept of cloud security, defining which security controls the cloud provider manages and which the customer must implement. This module provides deep practical understanding of responsibility boundaries across service models, common misconceptions, and how to audit compliance with your responsibilities.',
         topics: [
@@ -1545,6 +1576,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Identity & Access Management',
+        youtubeIds: ['aNj36g7fSsU', '_ZCTvmaPgao'],
         duration: '4 hours',
         overview: 'Identity and Access Management (IAM) is the cornerstone of cloud security — controlling who can access what resources under what conditions. This module covers IAM architecture across major cloud providers, policy design, least privilege implementation, federation, and advanced topics like service accounts and cross-account access.',
         topics: [
@@ -1593,6 +1625,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Network Security in the Cloud',
+        youtubeIds: ['7_NNlnH7sAg', 'Pa-YrTEzxZA'],
         duration: '4 hours',
         overview: 'Cloud network security differs fundamentally from traditional on-premises networking. This module covers virtual network architecture, segmentation strategies, firewall controls, traffic inspection, and secure connectivity options across major cloud providers.',
         topics: [
@@ -1641,6 +1674,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Data Protection & Encryption',
+        youtubeIds: ['jpsc4c7lntw', 'zSUUBAxjIbk'],
         duration: '4 hours',
         overview: 'Protecting data in cloud environments requires understanding encryption mechanisms, key management services, data classification strategies, and data loss prevention controls. This module covers practical implementation of data protection across storage, databases, and data in transit in cloud environments.',
         topics: [
@@ -1689,6 +1723,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Cloud Security Monitoring',
+        youtubeIds: ['CXbdsp9ThvM', 'M4aOKikd7-s'],
         duration: '4 hours',
         overview: 'Effective security monitoring in cloud environments requires leveraging cloud-native logging, detection, and response capabilities. This module covers configuring comprehensive logging, implementing threat detection services, building security dashboards, and establishing cloud incident response procedures.',
         topics: [
@@ -1737,6 +1772,7 @@ export const intermediateCourses: Course[] = [
       },
       {
         title: 'Compliance in the Cloud',
+        youtubeIds: ['IjJf4jLtONQ', 'mpxaZIUSOmc'],
         duration: '3 hours',
         overview: 'Cloud compliance requires understanding how traditional regulatory requirements translate to cloud environments, leveraging provider compliance programs, implementing governance controls, and continuously monitoring compliance posture. This module covers major compliance frameworks, cloud governance tools, and practical compliance implementation strategies.',
         topics: [
