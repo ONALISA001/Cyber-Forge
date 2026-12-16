@@ -613,11 +613,20 @@ const HELP: Record<Environment, string[]> = {
 
 // ─── Terminal Component ───────────────────────────────────────────────────────
 
-interface Props {
-  defaultEnv?: Environment;
+export interface LabCommand {
+  command: string;
+  output: string;
 }
 
-export default function CyberTerminal({ defaultEnv = "linux" }: Props) {
+interface Props {
+  defaultEnv?: Environment;
+  /** Scripted commands for a specific lab. They work in every environment. */
+  labCommands?: LabCommand[];
+}
+
+const normalizeCmd = (c: string) => c.trim().replace(/\s+/g, " ").toLowerCase();
+
+export default function CyberTerminal({ defaultEnv = "linux", labCommands = [] }: Props) {
   const [env, setEnv] = useState<Environment>(defaultEnv);
   const [lines, setLines] = useState<TerminalLine[]>([]);
   const [input, setInput] = useState("");
@@ -634,7 +643,10 @@ export default function CyberTerminal({ defaultEnv = "linux" }: Props) {
   useEffect(() => {
     setLines([]);
     setIsBooting(true);
-    const banner = BANNERS[env];
+    const banner = [...BANNERS[env]];
+    if (labCommands.length > 0) {
+      banner.push("", "── Commands for this lab ──", ...labCommands.map((c) => `  ${c.command}`));
+    }
     let i = 0;
     const timer = setInterval(() => {
       if (i < banner.length) {
@@ -646,7 +658,7 @@ export default function CyberTerminal({ defaultEnv = "linux" }: Props) {
       }
     }, 60);
     return () => clearInterval(timer);
-  }, [env]);
+  }, [env, labCommands]);
 
   // Auto-scroll
   useEffect(() => {
@@ -677,8 +689,19 @@ export default function CyberTerminal({ defaultEnv = "linux" }: Props) {
         return;
       }
 
-      if (cmd === "help") {
+      const labMatch = labCommands.find((c) => normalizeCmd(c.command) === normalizeCmd(trimmed));
+
+      if (labMatch) {
+        result = labMatch.output.split("\n").map((l) => mkLine("output", l));
+      } else if (cmd === "help") {
         result = HELP[env].map((l) => mkLine("info", l));
+        if (labCommands.length > 0) {
+          result.push(
+            mkLine("info", ""),
+            mkLine("info", "── Commands for this lab ──"),
+            ...labCommands.map((c) => mkLine("info", `  ${c.command}`))
+          );
+        }
       } else if (cmd === "exit" || cmd === "logout") {
         result = [mkLine("info", "Session ended. Reload to restart.")];
       } else {
@@ -700,7 +723,7 @@ export default function CyberTerminal({ defaultEnv = "linux" }: Props) {
 
       setLines((prev) => [...prev, ...result]);
     },
-    [env, cfg.prompt]
+    [env, cfg.prompt, labCommands]
   );
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -726,6 +749,11 @@ export default function CyberTerminal({ defaultEnv = "linux" }: Props) {
         scripting: ["python3", "bash", "awk", "sed", "cut", "sort", "uniq", "wc", "grep", "ls"],
         splunk: ["index", "fields", "help", "search", "exit"],
       };
+      const labMatch = input && labCommands.find((c) => c.command.startsWith(input));
+      if (labMatch) {
+        setInput(labMatch.command);
+        return;
+      }
       const available = cmds[env];
       const match = available.find((c) => c.startsWith(input));
       if (match) setInput(match);

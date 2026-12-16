@@ -28,8 +28,8 @@ A self-paced cybersecurity learning platform built with React, TypeScript, and V
 ### Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/cyber-forge.git
-cd cyber-forge
+git clone https://github.com/ONALISA001/Cyber-Forge.git
+cd Cyber-Forge
 npm install
 ```
 

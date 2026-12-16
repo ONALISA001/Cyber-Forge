@@ -1,7 +1,11 @@
-import CyberTerminal from './CyberTerminal';
+import CyberTerminal, { LabCommand } from './CyberTerminal';
 
-export const TerminalEmulator = () => {
-  return <CyberTerminal defaultEnv="linux" />;
+interface Props {
+  commands?: LabCommand[];
+}
+
+export const TerminalEmulator = ({ commands }: Props) => {
+  return <CyberTerminal defaultEnv="linux" labCommands={commands} />;
 };
 
 export default TerminalEmulator;

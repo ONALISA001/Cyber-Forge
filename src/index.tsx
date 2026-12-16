@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import ReactDOM from 'react-dom/client';
 import { Page, ProgressData } from './types';
 import { courses } from './data';
@@ -7,15 +7,22 @@ import { LandingPage } from './components/LandingPage';
 import { Dashboard } from './components/Dashboard';
 import { LearningPaths } from './components/LearningPaths';
 import { CourseDetail } from './components/CourseDetail';
-import { LabsLibrary } from './components/LabsLibrary';
 import { CertRoadmap } from './components/CertRoadmap';
-import { CareerToolkit } from './components/CareerToolkit';
 import { ProfilePage } from './components/ProfilePage';
-import { MyStory } from './components/MyStory';
-import { CommunityResources } from './components/CommunityResources';
-import { CyberAwareness } from './components/CyberAwareness';
-import { SecPlusPrep } from './components/SecPlusPrep';
-import { TerminalEmulator } from './components/Terminal';
+// Pages with large content or the terminal load only when opened
+const LabsLibrary = lazy(() => import('./components/LabsLibrary').then((m) => ({ default: m.LabsLibrary })));
+const CareerToolkit = lazy(() => import('./components/CareerToolkit').then((m) => ({ default: m.CareerToolkit })));
+const MyStory = lazy(() => import('./components/MyStory').then((m) => ({ default: m.MyStory })));
+const CommunityResources = lazy(() => import('./components/CommunityResources').then((m) => ({ default: m.CommunityResources })));
+const CyberAwareness = lazy(() => import('./components/CyberAwareness').then((m) => ({ default: m.CyberAwareness })));
+const SecPlusPrep = lazy(() => import('./components/SecPlusPrep').then((m) => ({ default: m.SecPlusPrep })));
+const TerminalEmulator = lazy(() => import('./components/Terminal').then((m) => ({ default: m.TerminalEmulator })));
+
+const PageLoading = () => (
+  <div className="flex items-center justify-center h-64">
+    <span className="loading loading-spinner loading-lg text-primary" />
+  </div>
+);
 import { AuthModal, AuthMode } from './components/AuthModal';
 import { getUser, logout, onAuthChange, handleAuthCallback, AUTH_EVENTS, type User } from '@netlify/identity';
 import './styles.css';
@@ -220,6 +227,7 @@ function App() {
       />
 
       <main className="flex-1 overflow-y-auto md:ml-0">
+        <Suspense fallback={<PageLoading />}>
         {page === 'dashboard' && (
           <Dashboard
             progress={progress}
@@ -266,6 +274,7 @@ function App() {
         {page === 'my-story' && <MyStory />}
         {page === 'cyber-awareness' && <CyberAwareness />}
         {page === 'terminal' && <TerminalEmulator />}
+        </Suspense>
       </main>
       {authModal}
     </div>
