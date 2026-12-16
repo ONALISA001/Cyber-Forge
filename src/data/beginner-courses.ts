@@ -19,6 +19,7 @@ export const beginnerCourses: Course[] = [
     modules: [
       {
         title: 'Introduction to Networking',
+        youtubeIds: ['S7MNX_UD7vY', '3QhU9jd03a0'],
         duration: '2.5 hours',
         overview: 'This module establishes the foundational understanding of what computer networks are, why they exist, and how they enable modern communication. You will explore network types, data transmission concepts, and the history of networking from ARPANET to today\'s global internet infrastructure.',
         topics: [
@@ -71,7 +72,6 @@ export const beginnerCourses: Course[] = [
           { term: 'Latency', definition: 'Time delay for data to travel from source to destination' },
           { term: 'Client-Server', definition: 'Architecture where dedicated servers provide services to clients' },
         ],
-        youtubeIds: ['3QhU9jd03a0', 'vv4y_uOneC0'],
         quiz: [
           {
             question: 'Which network type covers a single building or campus?',
@@ -100,6 +100,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'OSI Model Deep Dive',
+        youtubeIds: ['AYgXr1dynKU', '0y6FtKsg6J4'],
         duration: '3 hours',
         overview: 'The OSI (Open Systems Interconnection) model is the universal reference framework for understanding how data moves across networks. This module examines all seven layers in detail, from the physical transmission of bits to application-layer protocols, showing how each layer contributes to network communication and where security vulnerabilities exist at each level.',
         topics: [
@@ -161,7 +162,6 @@ export const beginnerCourses: Course[] = [
           { term: 'Layer 7 — Application', definition: 'HTTP, DNS, SMTP; attacks: SQLi, XSS, phishing' },
           { term: 'Encapsulation', definition: 'Headers added at each layer going down; removed going up (de-encapsulation)' },
         ],
-        youtubeIds: ['LANB3CFUkqA', 'OTwp3olo3P0'],
         quiz: [
           {
             question: 'At which OSI layer does ARP spoofing occur?',
@@ -185,6 +185,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'TCP/IP Protocol Suite',
+        youtubeIds: ['CRdL1PcherM', 'uwoD5YsGACg'],
         duration: '3 hours',
         overview: 'This module provides an in-depth exploration of the TCP/IP protocol suite — the foundation of internet communication. You will learn how TCP and UDP operate, understand the significance of ports and sockets, analyze the TCP handshake process, and examine how IP handles routing and packet delivery across networks.',
         topics: [
@@ -230,11 +231,11 @@ export const beginnerCourses: Course[] = [
           { name: 'Nmap Network Scanning by Gordon "Fyodor" Lyon', url: 'https://nmap.org/book/' },
           { name: 'IANA Service Name and Transport Protocol Port Number Registry', url: 'https://www.iana.org/assignments/service-names-port-numbers/' }
         ],
-        youtubeIds: ['F5Ri_HhziI0', 'uwoD5YsGACg'],
         
       },
       {
         title: 'IP Addressing & Subnetting',
+        youtubeIds: ['5WfiTHiU4x8', 'BWZ-MHIhqjM'],
         duration: '3.5 hours',
         overview: 'IP addressing and subnetting are foundational skills for any networking or cybersecurity professional. This module covers IPv4 address classes, CIDR notation, subnet mask calculation, and practical subnetting techniques. You will learn to design efficient IP addressing schemes and understand how subnetting impacts network security through segmentation and access control.',
         topics: [
@@ -280,10 +281,10 @@ export const beginnerCourses: Course[] = [
           { name: 'CompTIA Network+ Certification All-in-One Exam Guide by Mike Meyers' },
           { name: 'ipcalc — IP Subnet Calculator', url: 'https://jodies.de/ipcalc' }
         ],
-        youtubeIds: ['s_ys22m1Zms', 'BWZ-MkIVjuU'],
       },
       {
         title: 'DNS, DHCP & HTTP',
+        youtubeIds: ['mpQZVYPuDGU', 'e6-TaH5bkjo', 'E5bSumTAHZE'],
         duration: '3 hours',
         overview: 'This module explores three of the most critical application-layer protocols in modern networking. You will learn how DNS translates domain names to IP addresses, how DHCP automates network configuration, and how HTTP/HTTPS powers web communication. Understanding these protocols is essential for both network administration and identifying common attack vectors.',
         topics: [
@@ -329,10 +330,10 @@ export const beginnerCourses: Course[] = [
           { name: 'Mozilla HTTP Documentation (MDN Web Docs)', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP' },
           { name: 'testssl.sh — TLS/SSL Testing Tool', url: 'https://testssl.sh/' }
         ],
-        youtubeIds: ['nyH0nYhMW9M', 'S8j2fkJ_4Q4'],
       },
       {
         title: 'Network Devices & Topologies',
+        youtubeIds: ['1z0ULvg_pW8', 'H7-NR3Q3BeI'],
         duration: '2.5 hours',
         overview: 'This module covers the hardware and logical structures that form network infrastructure. You will learn how switches, routers, firewalls, load balancers, and other devices operate, as well as how network topologies like star, mesh, and hybrid designs impact performance, reliability, and security.',
         topics: [
@@ -378,10 +379,10 @@ export const beginnerCourses: Course[] = [
           { name: 'GNS3 Network Emulator', url: 'https://www.gns3.com/' },
           { name: 'NIST SP 800-207: Zero Trust Architecture', url: 'https://csrc.nist.gov/publications/detail/sp/800-207/final' }
         ],
-        youtubeIds: ['1z0ULvg_pW8', 'Ofjsh_E4HFY'],
       },
       {
         title: 'Wireless Networking Basics',
+        youtubeIds: ['-8S9ocPswCE', 'WZaIfyvERcA'],
         duration: '2.5 hours',
         overview: 'Wireless networks are ubiquitous in both home and enterprise environments, making them a critical area of study for cybersecurity professionals. This module covers Wi-Fi standards, authentication methods, encryption protocols, common wireless attacks, and defense strategies to secure wireless infrastructure.',
         topics: [
@@ -423,7 +424,6 @@ export const beginnerCourses: Course[] = [
           { name: 'Hacking Exposed Wireless by Joshua Wright & Johnny Cache' },
           { name: 'WiFi Alliance — Security Resources', url: 'https://www.wi-fi.org/discover-wi-fi/security' }
         ],
-        youtubeIds: ['s_ys22m1Zms', 'qKC2Squz0c8'],
       }
     ]
   },
@@ -445,6 +445,7 @@ export const beginnerCourses: Course[] = [
     modules: [
       {
         title: 'Windows Fundamentals',
+        youtubeIds: ['3MHDU4kFChU', 'Rd1kf3LJ_Gs'],
         duration: '3.5 hours',
         overview: 'This module introduces the Windows operating system architecture, core components, and management tools essential for cybersecurity professionals. You will learn how Windows organizes its kernel, user space, registry, and security subsystems, providing the foundation for understanding Windows-based attacks and defenses.',
         topics: [
@@ -490,10 +491,10 @@ export const beginnerCourses: Course[] = [
           { name: 'CIS Microsoft Windows Benchmarks', url: 'https://www.cisecurity.org/benchmark/microsoft_windows_desktop' },
           { name: 'Microsoft Security Documentation', url: 'https://learn.microsoft.com/en-us/security/' }
         ],
-        youtubeIds: ['RcZn7kSZ8-k', 'Nt_SB2OQKBM'],
       },
       {
         title: 'Windows Command Line & PowerShell',
+        youtubeIds: ['Jfvg3CS1X3A', 'TUNNmVeyjW0'],
         duration: '3.5 hours',
         overview: 'Command-line proficiency is essential for cybersecurity professionals working in Windows environments. This module covers the traditional Command Prompt (CMD) and the powerful PowerShell scripting environment, teaching you to perform system administration, forensic triage, and security automation tasks efficiently.',
         topics: [
@@ -539,10 +540,10 @@ export const beginnerCourses: Course[] = [
           { name: 'PowerShell Documentation', url: 'https://learn.microsoft.com/en-us/powershell/' },
           { name: 'SANS PowerShell Cheat Sheet', url: 'https://www.sans.org/blog/sans-powershell-cheat-sheet/' }
         ], 
-        youtubeIds: ['VFuHLqjkQUY', 'a5W7NdrqMoU'],
       },
       {
         title: 'Linux Fundamentals',
+        youtubeIds: ['VbEx7B_PTOE', 'ROjZy1WbCIA'],
         duration: '3.5 hours',
         overview: 'Linux powers the majority of servers, cloud infrastructure, and cybersecurity tools worldwide. This module introduces Linux distributions, architecture, the file system hierarchy, package management, and essential system administration concepts that every cybersecurity professional must understand.',
         topics: [
@@ -588,10 +589,10 @@ export const beginnerCourses: Course[] = [
           { name: 'Linux Journey — Interactive Linux Learning', url: 'https://linuxjourney.com/' },
           { name: 'OverTheWire Bandit Wargame (Linux CLI Practice)', url: 'https://overthewire.org/wargames/bandit/' }
         ],
-        youtubeIds: ['ROjZy1WbCIA', 's3ii48qYBxA'],
       },
       {
         title: 'Linux Terminal Mastery',
+        youtubeIds: ['gd7BXuUQ91w', 's3ii48qYBxA'],
         duration: '4 hours',
         overview: 'This module elevates your Linux command-line skills from basic navigation to advanced text processing, scripting, and automation. Mastering the terminal is essential for cybersecurity professionals who need to analyze logs, process data, and automate security tasks efficiently in environments where GUI tools are unavailable.',
         topics: [
@@ -637,10 +638,10 @@ export const beginnerCourses: Course[] = [
           { name: 'OverTheWire Wargames (Bandit, Leviathan, Natas)', url: 'https://overthewire.org/wargames/' },
           { name: 'Bash Scripting Guide (TLDP)', url: 'https://tldp.org/LDP/abs/html/' }
         ],
-        youtubeIds: ['oxuRxtrO2Ag', 'GtovwKDemnI'],
       },
       {
         title: 'File Systems & Permissions',
+        youtubeIds: ['4e669hSjaX8', 'A3G-3hp88mo'],
         duration: '3.5 hours',
         overview: 'File systems and permissions are the gatekeepers of data security on any operating system. This module covers how Windows NTFS and Linux file systems manage data storage, access control, and integrity, providing the knowledge needed to properly secure files, detect unauthorized access, and perform forensic analysis.',
         topics: [
@@ -686,10 +687,10 @@ export const beginnerCourses: Course[] = [
           { name: 'AIDE — Advanced Intrusion Detection Environment', url: 'https://aide.github.io/' },
           { name: 'Sysinternals Suite by Mark Russinovich', url: 'https://learn.microsoft.com/en-us/sysinternals/' }
         ],
-        youtubeIds: ['HbgzrKJvDg8', 'F-gskSl4pwQ'],
       },
       {
         title: 'Process & Service Management',
+        youtubeIds: ['LfC6pv8VISk', 'wOWhfNB_r-0'],
         duration: '3.5 hours',
         overview: 'Understanding how processes and services operate is critical for system administration, performance monitoring, and incident response. This module covers process lifecycle management, service configuration, and resource monitoring on both Windows and Linux, with emphasis on identifying suspicious activity and malicious processes.',
         topics: [
@@ -735,10 +736,10 @@ export const beginnerCourses: Course[] = [
           { name: 'SANS Hunt Evil Poster — Know Normal, Find Evil', url: 'https://www.sans.org/posters/hunt-evil/' },
           { name: 'How Linux Works by Brian Ward (No Starch Press)' }
         ],
-        youtubeIds: ['TJzlywxGBLQ', 'nKKtmRF44kA'],
       },
       {
         title: 'System Logging Basics',
+        youtubeIds: ['6uP_f_z3CbM', '-fV7jZwZuGQ'],
         duration: '3.5 hours',
         overview: 'System logs are the primary data source for detecting security incidents, troubleshooting issues, and maintaining compliance. This module covers logging mechanisms on both Windows and Linux, teaching you how to configure, query, and analyze logs to identify security-relevant events and build effective monitoring practices.',
         topics: [
@@ -784,7 +785,6 @@ export const beginnerCourses: Course[] = [
           { name: 'Sysmon — Sysinternals', url: 'https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon' },
           { name: 'SANS SEC555: SIEM with Tactical Analytics', url: 'https://www.sans.org/cyber-security-courses/siem-with-tactical-analytics/' }
         ],
-        youtubeIds: ['inWWhr5tnEA', 'LZ3iUl5gB6g'],
       }
     ]
   },
@@ -806,6 +806,7 @@ export const beginnerCourses: Course[] = [
     modules: [
       {
         title: 'What is Cybersecurity?',
+        youtubeIds: ['bPVaOlJ6ln0', 'inWWhr5tnEA'],
         duration: '2 hours',
         overview: 'This opening module defines cybersecurity, traces its evolution from early computer security to today\'s complex threat landscape, and establishes why cybersecurity is critical for organizations of all sizes. You will learn the core principles that guide security decisions and understand the scope of the cybersecurity discipline.',
         topics: [
@@ -850,6 +851,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'The CIA Triad',
+        youtubeIds: ['SBcDGb9l6yo', 'EqNe55IzjAw'],
         duration: '2 hours',
         overview: 'The CIA triad — Confidentiality, Integrity, and Availability — is the foundational model for information security. This module explores each pillar in depth, demonstrating how they guide security decisions, conflict with each other in practice, and extend into related concepts like non-repudiation, authenticity, and accountability.',
         topics: [
@@ -894,6 +896,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'Threat Landscape Overview',
+        youtubeIds: ['6xUH0t6ugIM', 'RKeW4Xd9V9E'],
         duration: '2 hours',
         overview: 'Understanding who attacks, why they attack, and how they attack is essential for building effective defenses. This module maps the modern threat landscape, covering threat actor categories, their motivations and capabilities, the cyber kill chain methodology, and the MITRE ATT&CK framework for understanding adversary behavior.',
         topics: [
@@ -938,6 +941,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'Common Attack Vectors',
+        youtubeIds: ['4lAbGpTDZ18', 'XBkzBrXlle0'],
         duration: '2.5 hours',
         overview: 'This module examines the most prevalent attack vectors used by threat actors to compromise systems and networks. From social engineering and phishing to malware, web application attacks, and network-based exploits, you will learn how each attack works, see real-world examples, and understand the defenses that mitigate them.',
         topics: [
@@ -982,6 +986,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'Cryptography Basics',
+        youtubeIds: ['o_g-M7UBqI8', 'NuyzuNBFWxQ'],
         duration: '2.5 hours',
         overview: 'Cryptography is the science of securing communication and data through mathematical algorithms. This module covers the fundamental concepts of encryption, hashing, digital signatures, and public key infrastructure that underpin modern cybersecurity — from HTTPS and VPNs to blockchain and secure messaging.',
         topics: [
@@ -1030,6 +1035,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'Security Policies & Frameworks',
+        youtubeIds: ['Ula3TG8QS7g', '5kY9kvzeWjA'],
         duration: '2 hours',
         overview: 'Security governance provides the structure that guides an organization\'s cybersecurity program. This module covers essential security frameworks, policies, standards, and compliance requirements that security professionals must understand to implement and maintain effective security programs.',
         topics: [
@@ -1074,6 +1080,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'Career Paths in Cybersecurity',
+        youtubeIds: ['5xWnmUEi1Qw', 'v7BNtpw53AA'],
         duration: '2 hours',
         overview: 'The cybersecurity field offers diverse career paths spanning technical and non-technical roles. This module explores the major career domains, essential certifications, skill development strategies, and practical advice for entering and advancing in the cybersecurity profession.',
         topics: [
@@ -1136,6 +1143,7 @@ export const beginnerCourses: Course[] = [
     modules: [
       {
         title: 'General Security Concepts',
+        youtubeIds: ['STM3EUvL7wg', 'zC_Pndpg8-c'],
         duration: '7 hours',
         overview: 'This domain covers the foundational security concepts tested on the Security+ exam, including security controls, the AAA framework, zero trust architecture, cryptographic solutions, and gap analysis. Mastering these concepts provides the theoretical foundation for understanding all other exam domains.',
         topics: [
@@ -1184,6 +1192,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'Threats, Vulnerabilities & Mitigations',
+        youtubeIds: ['6xUH0t6ugIM', 'Fc8ZJfmapbI'],
         duration: '8 hours',
         overview: 'This domain covers the broadest range of exam content — threat actors, attack techniques, vulnerability types, and mitigation strategies. You will learn to identify social engineering tactics, analyze malware categories, understand application and network vulnerabilities, and apply indicators of compromise to detect security incidents.',
         topics: [
@@ -1232,6 +1241,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'Security Architecture',
+        youtubeIds: ['8qpQ8Q6xxiU', 'jd001Hj7XWM'],
         duration: '7 hours',
         overview: 'This domain covers the design and implementation of secure network architectures, cloud security, identity management, and resilience strategies. You will learn to compare security implications of different architecture models, apply secure design principles, and protect data across infrastructure types.',
         topics: [
@@ -1280,6 +1290,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'Security Operations',
+        youtubeIds: ['np2WI_rM-Ok', 'X2UiMLxRdhE'],
         duration: '8 hours',
         overview: 'This domain covers the operational aspects of cybersecurity — monitoring, detection, incident response, digital forensics, and automation. These skills form the daily work of security operations center (SOC) analysts and incident responders, making this domain critical for both the exam and practical cybersecurity careers.',
         topics: [
@@ -1328,6 +1339,7 @@ export const beginnerCourses: Course[] = [
       },
       {
         title: 'Security Program Management',
+        youtubeIds: ['5kY9kvzeWjA', 'Ykx7t54y-oo'],
         duration: '6 hours',
         overview: 'This domain covers the governance, risk management, and compliance aspects of cybersecurity program management. You will learn how to conduct risk assessments, implement governance structures, ensure regulatory compliance, manage third-party risk, and develop security awareness programs — skills essential for aligning security with business objectives.',
         topics: [
