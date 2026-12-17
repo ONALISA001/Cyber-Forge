@@ -138,7 +138,20 @@ function searchPredicate(text: string): Pred {
 
 const fmtTime = (ms: number) => new Date(ms).toISOString().replace('T', ' ').slice(0, 19);
 
-export function search(query: string, all: LogEvent[]): SearchResult {
+/**
+ * Parses a `2026-11-17T09:12:44Z proc: key=value key="two words"` line, the
+ * shape mail gateways, web proxies and identity providers commonly log in.
+ */
+export function kvEvent(raw: string, base: { index: string; sourcetype: string; source: string }): LogEvent {
+  const m = raw.match(/^(\S+Z) ([\w-]+): (.*)$/);
+  const e: LogEvent = { _time: m ? Date.parse(m[1]) : 0, _raw: raw, ...base };
+  if (!m) return e;
+  e.process = m[2];
+  for (const kv of m[3].matchAll(/(\w+)=(?:"([^"]*)"|(\S+))/g)) e[kv[1]] = kv[2] ?? kv[3];
+  return e;
+}
+
+export function search(query: string, all: LogEvent[], indexHint = 'linux'): SearchResult {
   try {
     const stages = splitPipes(query.trim());
     let first = stages.shift() ?? '';
@@ -147,7 +160,7 @@ export function search(query: string, all: LogEvent[]): SearchResult {
     // index= / sourcetype= in the first stage behave like any other field.
     let events = all.filter(searchPredicate(first));
     if (!/\bindex\s*=/.test(first)) {
-      return { kind: 'events', events: [], total: 0, error: 'Start your search with an index, for example: index=linux "Failed password"' };
+      return { kind: 'events', events: [], total: 0, error: `Start your search with an index, for example: index=${indexHint}` };
     }
     // Splunk shows newest events first.
     events = [...events].sort((a, b) => b._time - a._time);

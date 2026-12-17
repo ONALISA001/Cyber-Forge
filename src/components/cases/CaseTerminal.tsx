@@ -19,7 +19,7 @@ export const CaseTerminal: React.FC<{ ctx: ShellContext; startDir: string; banne
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, left: 0 });
   }, [lines]);
 
   const home = `/home/${ctx.user}`;

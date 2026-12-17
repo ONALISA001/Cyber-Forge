@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowLeft, CheckCircle, Clock, Download, ExternalLink, FileText, FolderSearch,
-  Lightbulb, Lock, RotateCcw, Search, Terminal as TerminalIcon, Trophy, XCircle,
+  ArrowLeft, BookOpen, CheckCircle, Circle, Clock, Download, ExternalLink, FileText, FolderSearch,
+  Lightbulb, Lock, RotateCcw, Search, Terminal as TerminalIcon, Trophy, Unlock, XCircle,
 } from 'lucide-react';
-import { getEvidence, toDate, BINARY, HOST } from '../cases/ssh-breakin/evidence';
-import { sshBreakinCase, InvestigationCase, CaseQuestion } from '../cases/ssh-breakin/case';
-import { toEvent } from '../cases/spl';
+import { allCases } from '../cases';
+import { BINARY, CaseQuestion, InvestigationCase, LessonRef } from '../cases/types';
+import { courses } from '../data';
+import { ProgressData } from '../types';
 import { CaseTerminal } from './cases/CaseTerminal';
 import { SiemSearch } from './cases/SiemSearch';
 
@@ -16,9 +17,15 @@ interface CaseProgress {
   hints: string[];
   revealed: boolean;
   report: string;
+  /** Opened without finishing the lessons first. */
+  unlocked?: boolean;
 }
 
 const STORE = 'cyberforge-cases-v1';
+const OPEN_KEY = 'cyberforge-open-case';
+const courseTitle = (id: string) => courses.find(c => c.id === id)?.title ?? id;
+
+type OpenLesson = (courseId: string, module: string) => void;
 const empty = (): CaseProgress => ({ answers: {}, hints: [], revealed: false, report: '' });
 
 function loadAll(): Record<string, CaseProgress> {
@@ -45,7 +52,6 @@ const solvedCount = (c: InvestigationCase, p: CaseProgress) => c.questions.filte
 // ─── Coming next ────────────────────────────────────────────────────────────
 
 const UPCOMING = [
-  { title: 'The invoice that wasn’t', skill: 'Phishing email analysis', difficulty: 'Beginner' },
   { title: 'Friday night ransomware', skill: 'Windows event logs', difficulty: 'Intermediate' },
   { title: 'The leaked cloud key', skill: 'AWS CloudTrail', difficulty: 'Intermediate' },
   { title: 'Data walking out the door', skill: 'Insider threat & network logs', difficulty: 'Advanced' },
@@ -54,24 +60,36 @@ const UPCOMING = [
 
 // ─── Page ───────────────────────────────────────────────────────────────────
 
-export const Investigations: React.FC = () => {
-  const theCase = useMemo(sshBreakinCase, []);
+export const Investigations: React.FC<{
+  progress: ProgressData;
+  onOpenLesson: OpenLesson;
+  onOpenCourse: (courseId: string) => void;
+}> = ({ progress: learning, onOpenLesson, onOpenCourse }) => {
+  const cases = useMemo(allCases, []);
   const [all, setAll] = useState<Record<string, CaseProgress>>(loadAll);
-  const [open, setOpen] = useState(false);
-  const progress = all[theCase.id] ?? empty();
+  // Remembered for the session, so coming back from a lesson reopens the case.
+  const [openId, setOpenIdState] = useState<string | null>(() => sessionStorage.getItem(OPEN_KEY));
+  const setOpenId = (id: string | null) => {
+    if (id) sessionStorage.setItem(OPEN_KEY, id);
+    else sessionStorage.removeItem(OPEN_KEY);
+    setOpenIdState(id);
+  };
 
-  const update = (fn: (p: CaseProgress) => CaseProgress) => {
+  const update = (caseId: string) => (fn: (p: CaseProgress) => CaseProgress) => {
     setAll(prev => {
-      const next = { ...prev, [theCase.id]: fn(prev[theCase.id] ?? empty()) };
+      const next = { ...prev, [caseId]: fn(prev[caseId] ?? empty()) };
       saveAll(next);
       return next;
     });
   };
 
-  if (open) return <CaseView c={theCase} p={progress} update={update} onBack={() => setOpen(false)} />;
+  const missing = (c: InvestigationCase) => c.prerequisites.filter(id => !learning.completedCourses.includes(id));
+  const started = (p?: CaseProgress) => !!p && (Object.keys(p.answers).length > 0 || p.hints.length > 0 || p.revealed || !!p.unlocked);
+  const isOpenable = (c: InvestigationCase) => missing(c).length === 0 || started(all[c.id]);
 
-  const solved = solvedCount(theCase, progress);
-  const done = solved === theCase.questions.length || progress.revealed;
+  const open = cases.find(c => c.id === openId);
+  if (open && isOpenable(open))
+    return <CaseView c={open} p={all[open.id] ?? empty()} update={update(open.id)} onBack={() => setOpenId(null)} onOpenLesson={onOpenLesson} />;
 
   return (
     <div className="fade-in p-6 overflow-y-auto h-full scrollbar-thin">
@@ -81,38 +99,87 @@ export const Investigations: React.FC = () => {
       </div>
       <p className="text-base-content/60 mb-6 max-w-3xl">
         Real-world cases, worked the way a SOC analyst works them. You get a ticket and a copy of the evidence, with no instructions to
-        copy. Search the logs, find out what happened, and write it up.
+        copy. Each case unlocks when you finish the lessons it builds on, and every question links back to the lesson that teaches it.
       </p>
 
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-        <button
-          onClick={() => setOpen(true)}
-          className="card bg-base-200 border border-success/40 hover:border-success text-left transition-colors"
-        >
-          <div className="card-body p-5">
-            <div className="flex items-center gap-2 text-xs">
-              <span className="badge badge-info badge-sm">{theCase.difficulty}</span>
-              <span className="badge badge-ghost badge-sm">{theCase.role}</span>
-              <span className="flex items-center gap-1 text-base-content/50 ml-auto">
-                <Clock size={12} /> ~{theCase.minutes} min
-              </span>
-            </div>
-            <h2 className="card-title text-lg mt-1">{theCase.title}</h2>
-            <p className="text-sm text-base-content/70">{theCase.summary}</p>
-            <div className="flex flex-wrap gap-1 mt-2">
-              {theCase.skills.map(s => (
-                <span key={s} className="badge badge-outline badge-xs">{s}</span>
-              ))}
-            </div>
-            <div className="mt-3">
-              <div className="flex justify-between text-xs text-base-content/60 mb-1">
-                <span>{done ? 'Case closed' : solved ? `${solved} of ${theCase.questions.length} answered` : 'Not started'}</span>
-                <span>Score {scoreOf(theCase, progress)}/100</span>
+        {cases.map(c => {
+          const p = all[c.id] ?? empty();
+          const solved = solvedCount(c, p);
+          const done = solved === c.questions.length || p.revealed;
+          const need = missing(c);
+          const locked = !isOpenable(c);
+          return (
+            <div key={c.id} className={`card bg-base-200 border ${locked ? 'border-base-300' : 'border-success/40 hover:border-success'} transition-colors`}>
+              <div className="card-body p-5">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="badge badge-info badge-sm">{c.difficulty}</span>
+                  <span className="badge badge-ghost badge-sm">{c.role}</span>
+                  <span className="flex items-center gap-1 text-base-content/50 ml-auto">
+                    {locked ? <><Lock size={12} /> Locked</> : <><Clock size={12} /> ~{c.minutes} min</>}
+                  </span>
+                </div>
+                <h2 className="card-title text-lg mt-1">{c.title}</h2>
+                <p className="text-sm text-base-content/70">{c.summary}</p>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {c.skills.map(s => (
+                    <span key={s} className="badge badge-outline badge-xs">{s}</span>
+                  ))}
+                </div>
+
+                <div className="mt-3">
+                  <div className="text-xs font-semibold text-base-content/60 mb-1">{locked ? 'Finish these courses to unlock it' : 'Builds on'}</div>
+                  <div className="flex flex-col gap-1">
+                    {c.prerequisites.map(id => {
+                      const ok = !need.includes(id);
+                      return (
+                        <button
+                          key={id}
+                          className="flex items-center gap-1.5 text-xs text-left hover:underline w-fit"
+                          onClick={() => onOpenCourse(id)}
+                          title="Open this course"
+                        >
+                          {ok ? <CheckCircle size={13} className="text-success shrink-0" /> : <Circle size={13} className="text-base-content/40 shrink-0" />}
+                          <span className={ok ? '' : 'text-base-content/70'}>{courseTitle(id)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {locked ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button className="btn btn-sm btn-outline btn-success" onClick={() => onOpenCourse(need[0])}>
+                      <BookOpen size={14} /> Start learning
+                    </button>
+                    <button
+                      className="btn btn-ghost btn-xs text-base-content/50 gap-1"
+                      onClick={() => {
+                        if (confirm('Unlock this case without finishing the courses? You can still use the lesson clues on each question.')) {
+                          update(c.id)(x => ({ ...x, unlocked: true }));
+                          setOpenId(c.id);
+                        }
+                      }}
+                    >
+                      <Unlock size={12} /> I already know this
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-3">
+                    <div className="flex justify-between text-xs text-base-content/60 mb-1">
+                      <span>{done ? 'Case closed' : solved ? `${solved} of ${c.questions.length} answered` : 'Not started'}</span>
+                      <span>Score {scoreOf(c, p)}/100</span>
+                    </div>
+                    <progress className="progress progress-success w-full" value={solved} max={c.questions.length} />
+                    <button className="btn btn-sm btn-success w-full mt-3" onClick={() => setOpenId(c.id)}>
+                      {done ? 'Review case' : solved ? 'Continue' : 'Open case'}
+                    </button>
+                  </div>
+                )}
               </div>
-              <progress className="progress progress-success w-full" value={solved} max={theCase.questions.length} />
             </div>
-          </div>
-        </button>
+          );
+        })}
 
         {UPCOMING.map(u => (
           <div key={u.title} className="card bg-base-200/50 border border-base-300 opacity-70">
@@ -142,12 +209,12 @@ const CaseView: React.FC<{
   p: CaseProgress;
   update: (fn: (p: CaseProgress) => CaseProgress) => void;
   onBack: () => void;
-}> = ({ c, p, update, onBack }) => {
-  const evidence = useMemo(getEvidence, []);
-  const events = useMemo(() => evidence.logs.map(l => toEvent(l.raw, l.sourcetype, toDate(l.t).getTime())), [evidence]);
+  onOpenLesson: OpenLesson;
+}> = ({ c, p, update, onBack, onOpenLesson }) => {
+  const ws = useMemo(() => c.workspace(), [c]);
   const shellCtx = useMemo(
-    () => ({ files: evidence.files, user: 'analyst', host: HOST, ps: evidence.files['/home/analyst/ps_aux_0945.txt'] }),
-    [evidence],
+    () => ({ files: ws.files, user: ws.user, host: ws.host, ps: ws.ps, date: ws.date, lsDate: ws.lsDate, tips: ws.tips }),
+    [ws],
   );
   const [tool, setTool] = useState<Tool>('terminal');
   const solved = solvedCount(c, p);
@@ -212,18 +279,10 @@ const CaseView: React.FC<{
           </div>
           {/* Keep the terminal mounted so its history survives tab switches. */}
           <div className={tool === 'terminal' ? '' : 'hidden'}>
-            <CaseTerminal
-              ctx={shellCtx}
-              startDir="/home/analyst"
-              banner={[
-                `Connected to ${HOST} (read-only evidence copy).`,
-                'Your ticket and the process list are in this folder. Type ls to see them, or help for commands.',
-                '',
-              ]}
-            />
+            <CaseTerminal key={c.id} ctx={shellCtx} startDir={ws.startDir} banner={ws.banner} />
           </div>
-          {tool === 'siem' && <SiemSearch events={events} />}
-          {tool === 'files' && <EvidenceFiles files={evidence.files} />}
+          {tool === 'siem' && <SiemSearch events={ws.events} siem={ws.siem} />}
+          {tool === 'files' && <EvidenceFiles files={ws.files} first={ws.firstFile} />}
         </div>
 
         {/* Questions */}
@@ -242,7 +301,7 @@ const CaseView: React.FC<{
             )}
           </div>
           {c.questions.map((q, i) => (
-            <QuestionCard key={q.id} n={i + 1} q={q} p={p} update={update} />
+            <QuestionCard key={q.id} n={i + 1} q={q} p={p} update={update} onOpenLesson={onOpenLesson} />
           ))}
         </div>
       </div>
@@ -270,7 +329,8 @@ const QuestionCard: React.FC<{
   q: CaseQuestion;
   p: CaseProgress;
   update: (fn: (p: CaseProgress) => CaseProgress) => void;
-}> = ({ n, q, p, update }) => {
+  onOpenLesson: OpenLesson;
+}> = ({ n, q, p, update, onOpenLesson }) => {
   const saved = p.answers[q.id];
   const [value, setValue] = useState(saved?.value ?? '');
   const [wrong, setWrong] = useState(false);
@@ -345,6 +405,8 @@ const QuestionCard: React.FC<{
             </p>
           )}
 
+          {!shown && q.learn && <LessonClue learn={q.learn} onOpenLesson={onOpenLesson} />}
+
           {!shown && (
             <div className="mt-1.5">
               {hinted ? (
@@ -377,11 +439,26 @@ const QuestionCard: React.FC<{
   );
 };
 
+/** A free clue: the lesson that teaches what the question needs. */
+const LessonClue: React.FC<{ learn: LessonRef; onOpenLesson: OpenLesson }> = ({ learn, onOpenLesson }) => (
+  <button
+    className="mt-1.5 flex items-start gap-1 text-xs text-info/90 hover:underline text-left"
+    onClick={() => onOpenLesson(learn.courseId, learn.module)}
+    title="Free clue: opens the lesson. Your answers are saved."
+  >
+    <BookOpen size={12} className="shrink-0 mt-0.5" />
+    <span>
+      Clue (free): <span className="font-medium">{learn.module}</span>
+      <span className="text-base-content/50"> · {courseTitle(learn.courseId)}</span>
+    </span>
+  </button>
+);
+
 // ─── Evidence files ─────────────────────────────────────────────────────────
 
-const EvidenceFiles: React.FC<{ files: Record<string, string> }> = ({ files }) => {
+const EvidenceFiles: React.FC<{ files: Record<string, string>; first: string }> = ({ files, first }) => {
   const paths = Object.keys(files).sort();
-  const [sel, setSel] = useState('/home/analyst/ticket.txt');
+  const [sel, setSel] = useState(first);
   const content = files[sel];
   const lines = content === BINARY ? [] : content.split('\n');
 
@@ -441,14 +518,7 @@ const Debrief: React.FC<{
 }> = ({ c, p, score, update }) => {
   const [showModel, setShowModel] = useState(false);
   const text = p.report.toLowerCase();
-  const checklist = [
-    { label: 'Says how they got in (password guessing / brute force)', ok: /brute|guess/.test(text) },
-    { label: 'Gives the attacker IP addresses', ok: text.includes('198.51.100.23') && text.includes('203.0.113.140') },
-    { label: 'Gives the time it started (03:07)', ok: /0?3:07/.test(text) },
-    { label: 'Names the accounts involved (deploy, sysbackup)', ok: text.includes('deploy') && text.includes('sysbackup') },
-    { label: 'Mentions the cron job that restarts the miner', ok: text.includes('cron') },
-    { label: 'Recommends turning off SSH password login', ok: /(disable|turn(ing)? off|switch off|block|no) (ssh )?password|passwordauthentication|key[- ]only|keys only|password (auth|login)/.test(text) },
-  ];
+  const checklist = c.reportChecklist.map(x => ({ label: x.label, ok: x.test(text) }));
   const ticks = checklist.filter(x => x.ok).length;
 
   return (
@@ -488,13 +558,13 @@ const Debrief: React.FC<{
       <section>
         <h2 className="text-lg font-semibold mb-1">Write your incident report</h2>
         <p className="text-sm text-base-content/60 mb-2">
-          Writing it up is part of the job. Alice and her manager need a short summary they can act on. Write yours, then compare it with
+          Writing it up is part of the job. Whoever raised the ticket, and their manager, need a short summary they can act on. Write yours, then compare it with
           the model report.
         </p>
         <div className="grid lg:grid-cols-3 gap-4">
           <textarea
             className="textarea textarea-bordered lg:col-span-2 h-48 text-sm"
-            placeholder="Summary: On Nov 14 at … an attacker …"
+            placeholder={c.reportPlaceholder}
             value={p.report}
             onChange={e => {
               const v = e.target.value;

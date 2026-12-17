@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Clock,
@@ -28,6 +28,9 @@ interface CourseDetailProps {
   onBack: () => void;
   onComplete: (courseId: string) => void;
   onVideoWatched?: (videoId: string) => void;
+  /** Module to open and scroll to, e.g. when a case's clue links here. */
+  focusModule?: string;
+  backLabel?: string;
 }
 
 // ── YouTube embed with watch tracking ─────────────────────────────────────
@@ -109,8 +112,13 @@ const ModuleCard: React.FC<{
   index: number;
   watchedVideos: Record<string, boolean>;
   onVideoWatch: (videoId: string) => void;
-}> = ({ mod, index, watchedVideos, onVideoWatch }) => {
-  const [expanded, setExpanded] = useState(false);
+  focused?: boolean;
+}> = ({ mod, index, watchedVideos, onVideoWatch, focused }) => {
+  const [expanded, setExpanded] = useState(!!focused);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (focused) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [focused]);
   const [expandedTopics, setExpandedTopics] = useState<Set<number>>(new Set());
   const [showQuiz, setShowQuiz] = useState(false);
 
@@ -127,7 +135,7 @@ const ModuleCard: React.FC<{
   const hasQuiz = mod.quiz && mod.quiz.length > 0;
 
   return (
-    <div className="card bg-base-300 overflow-hidden">
+    <div ref={ref} className={`card bg-base-300 overflow-hidden ${focused ? 'ring-2 ring-warning' : ''}`}>
       {/* Module header */}
       <button
         className="w-full flex items-center gap-3 p-4 text-left hover:bg-base-100/30 transition-colors"
@@ -293,6 +301,8 @@ export const CourseDetail: React.FC<CourseDetailProps> = ({
   onBack,
   onComplete,
   onVideoWatched,
+  focusModule,
+  backLabel = 'Back to Learning Paths',
 }) => {
   const [showCourseQuiz, setShowCourseQuiz] = useState(false);
   const course = courses.find(c => c.id === courseId);
@@ -317,7 +327,7 @@ export const CourseDetail: React.FC<CourseDetailProps> = ({
   return (
     <div className="fade-in p-6 overflow-y-auto h-full scrollbar-thin">
       <button className="btn btn-ghost btn-sm gap-1 mb-4" onClick={onBack}>
-        <ArrowLeft size={16} /> Back to Learning Paths
+        <ArrowLeft size={16} /> {backLabel}
       </button>
 
       {/* Course header */}
@@ -400,6 +410,7 @@ export const CourseDetail: React.FC<CourseDetailProps> = ({
               index={i}
               watchedVideos={watchedVideos}
               onVideoWatch={handleVideoWatch}
+              focused={mod.title === focusModule}
             />
           ))}
         </div>
