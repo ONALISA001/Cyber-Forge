@@ -4,8 +4,11 @@ import {
   AlertTriangle, CheckCircle, XCircle, Info, ShieldAlert, Phone, Share2,
   LockKeyhole, Copy, Check, MessageCircle, Briefcase, Banknote, ShoppingBag,
   KeyRound, Download, Fingerprint, HeartCrack, RotateCcw, MessageSquareWarning,
-  HelpCircle, Lightbulb,
+  HelpCircle, Lightbulb, LifeBuoy, BookOpen,
 } from 'lucide-react';
+import { PhoneSimulator } from './staysafe/PhoneSimulator';
+import { SafetyChecklist } from './staysafe/SafetyChecklist';
+import { IncidentHelper } from './staysafe/IncidentHelper';
 
 interface Tip {
   icon: React.ReactNode;
@@ -328,16 +331,6 @@ const quizQuestions = [
   { question: 'Google sends a security alert email about a new login after you just signed in on a new phone.', isScam: false, explanation: 'This matches something you did. Still, check alerts by opening your Google account directly, not through email links.' },
 ];
 
-const hackedSteps = [
-  { title: 'Stay calm and act fast', description: 'The sooner you act, the less damage criminals can do.' },
-  { title: 'Secure your email first', description: 'Change your email password from a safe device. Your email is the key to resetting everything else.' },
-  { title: 'Change passwords and log out all sessions', description: 'Change passwords for affected accounts and use "Log out of all devices" in each account\'s security settings.' },
-  { title: 'Turn on two-factor authentication', description: 'Enable 2FA on every account you recover so the attacker cannot get back in.' },
-  { title: 'Call your mobile network and bank', description: 'If money or your SIM is involved, call Safaricom (100), Airtel, or your bank to freeze or block transactions.' },
-  { title: 'Warn your contacts', description: 'Tell friends and family not to send money or codes to your accounts until you confirm they are safe.' },
-  { title: 'Report it', description: 'Report to the platform, your provider, and the police or DCI. Keep screenshots and transaction messages as evidence.' },
-];
-
 export const CyberAwareness: React.FC = () => {
   const [openSection, setOpenSection] = useState<string | null>('phone-theft');
   const [copied, setCopied] = useState(false);
@@ -345,6 +338,8 @@ export const CyberAwareness: React.FC = () => {
 
   const quizScore = quizQuestions.filter((q, i) => quizAnswers[i] === q.isScam).length;
   const quizDone = Object.keys(quizAnswers).length === quizQuestions.length;
+
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const copyPage = async () => {
     try {
@@ -371,6 +366,20 @@ export const CyberAwareness: React.FC = () => {
           You do not need to be a tech expert to stay safer. Use this quick guide to protect your
           phone, money, accounts, and personal information in everyday situations.
         </p>
+        <div className="flex flex-wrap gap-2 mt-4">
+          <button type="button" className="btn btn-sm btn-error gap-1" onClick={() => jump('help')}>
+            <LifeBuoy size={14} /> Something went wrong?
+          </button>
+          <button type="button" className="btn btn-sm btn-success btn-outline gap-1" onClick={() => jump('practise')}>
+            <Smartphone size={14} /> Practise on a phone
+          </button>
+          <button type="button" className="btn btn-sm btn-ghost border-base-300 gap-1" onClick={() => jump('checklist')}>
+            <LockKeyhole size={14} /> Check your phone
+          </button>
+          <button type="button" className="btn btn-sm btn-ghost border-base-300 gap-1" onClick={() => jump('learn')}>
+            <BookOpen size={14} /> Learn the tricks
+          </button>
+        </div>
       </div>
 
       {/* Alert banner */}
@@ -384,7 +393,36 @@ export const CyberAwareness: React.FC = () => {
         </div>
       </div>
 
+      {/* Practice phone */}
+      <section id="practise" className="card bg-base-200 border border-success/20 mb-8 scroll-mt-4">
+        <div className="card-body p-5">
+          <h2 className="text-base font-semibold text-base-content flex items-center gap-2">
+            <Smartphone size={16} className="text-success" /> Is this real? Practise on a phone
+          </h2>
+          <p className="text-xs text-base-content/50 mb-3">
+            A practice phone full of real-looking messages. Decide what you would do, and see what would happen. Nothing here is real, and nothing is sent anywhere.
+          </p>
+          <PhoneSimulator />
+        </div>
+      </section>
+
+      {/* Checklist */}
+      <section id="checklist" className="card bg-base-200 border border-base-300 mb-8 scroll-mt-4">
+        <div className="card-body p-5">
+          <h2 className="text-base font-semibold text-base-content flex items-center gap-2">
+            <LockKeyhole size={16} className="text-success" /> Check your own phone
+          </h2>
+          <p className="text-xs text-base-content/50 mb-3">
+            Nine settings that stop most phone and M-Pesa crime. Open each one for the exact steps, do it on your phone, then tick it off.
+          </p>
+          <SafetyChecklist />
+        </div>
+      </section>
+
       {/* Threat sections */}
+      <h2 id="learn" className="text-base font-semibold text-base-content flex items-center gap-2 mb-3 scroll-mt-4">
+        <BookOpen size={16} className="text-info" /> Learn the tricks
+      </h2>
       <div className="space-y-3 mb-8">
         {sections.map(section => {
           const isOpen = openSection === section.id;
@@ -553,28 +591,15 @@ export const CyberAwareness: React.FC = () => {
         </div>
       </div>
 
-      {/* Hacked recovery */}
-      <div className="card bg-base-200 border border-error/20 mb-8">
+      {/* Something went wrong */}
+      <section id="help" className="card bg-base-200 border border-error/30 mb-8 scroll-mt-4">
         <div className="card-body p-5">
           <h2 className="text-base font-semibold text-base-content flex items-center gap-2">
-            <RotateCcw size={16} className="text-error" /> I've been hacked or scammed  -  what now?
+            <LifeBuoy size={16} className="text-error" /> Something went wrong? Do this now
           </h2>
-          <p className="text-xs text-base-content/50 mb-3">Follow these steps in order.</p>
-          <ol className="space-y-2">
-            {hackedSteps.map((step, i) => (
-              <li key={step.title} className="flex items-start gap-3 p-3 rounded-lg bg-base-300">
-                <span className="flex items-center justify-center w-6 h-6 rounded-full bg-error/15 text-error text-xs font-bold font-mono shrink-0">
-                  {i + 1}
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-base-content">{step.title}</p>
-                  <p className="text-xs text-base-content/60 mt-0.5 leading-relaxed">{step.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <IncidentHelper />
         </div>
-      </div>
+      </section>
 
       {/* Emergency contacts */}
       <div className="card bg-base-200 border border-base-300 mb-8">
@@ -613,29 +638,6 @@ export const CyberAwareness: React.FC = () => {
           </div>
           <div className="mt-4 p-3 rounded-lg border border-info/20 bg-info/5 text-xs text-base-content/60 leading-relaxed">
             <strong className="text-base-content">Important:</strong> Contact details can change. Before publishing or relying on a number, verify it from the organisation's official website or app.
-          </div>
-        </div>
-      </div>
-
-      {/* Security checklist */}
-      <div className="card bg-base-200 border border-base-300 mb-8">
-        <div className="card-body p-5">
-          <h2 className="text-base font-semibold text-base-content mb-3 flex items-center gap-2">
-            <LockKeyhole size={16} className="text-success" /> 60-second security check
-          </h2>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {[
-              'Screen lock is enabled',
-              'Important accounts use unique passwords',
-              'Two-factor authentication is enabled where available',
-              'Your recovery email/phone is current',
-              'You know how to lock or locate your phone',
-              'You never share PINs, passwords, or OTPs',
-            ].map((item) => (
-              <div key={item} className="flex items-center gap-2 p-2.5 rounded-lg bg-base-300 text-xs text-base-content/70">
-                <CheckCircle size={14} className="text-success shrink-0" /> {item}
-              </div>
-            ))}
           </div>
         </div>
       </div>
