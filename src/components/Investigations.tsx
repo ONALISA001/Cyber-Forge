@@ -51,12 +51,7 @@ const solvedCount = (c: InvestigationCase, p: CaseProgress) => c.questions.filte
 
 // ─── Coming next ────────────────────────────────────────────────────────────
 
-const UPCOMING = [
-  { title: 'Friday night ransomware', skill: 'Windows event logs', difficulty: 'Intermediate' },
-  { title: 'The leaked cloud key', skill: 'AWS CloudTrail', difficulty: 'Intermediate' },
-  { title: 'Data walking out the door', skill: 'Insider threat & network logs', difficulty: 'Advanced' },
-  { title: 'Someone is in the shop admin', skill: 'Web server logs', difficulty: 'Intermediate' },
-];
+const LEVEL_BADGE: Record<string, string> = { Beginner: 'badge-success', Intermediate: 'badge-warning', Advanced: 'badge-error' };
 
 // ─── Page ───────────────────────────────────────────────────────────────────
 
@@ -113,7 +108,7 @@ export const Investigations: React.FC<{
             <div key={c.id} className={`card bg-base-200 border ${locked ? 'border-base-300' : 'border-success/40 hover:border-success'} transition-colors`}>
               <div className="card-body p-5">
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="badge badge-info badge-sm">{c.difficulty}</span>
+                  <span className={`badge badge-sm ${LEVEL_BADGE[c.difficulty] ?? 'badge-info'}`}>{c.difficulty}</span>
                   <span className="badge badge-ghost badge-sm">{c.role}</span>
                   <span className="flex items-center gap-1 text-base-content/50 ml-auto">
                     {locked ? <><Lock size={12} /> Locked</> : <><Clock size={12} /> ~{c.minutes} min</>}
@@ -181,20 +176,6 @@ export const Investigations: React.FC<{
           );
         })}
 
-        {UPCOMING.map(u => (
-          <div key={u.title} className="card bg-base-200/50 border border-base-300 opacity-70">
-            <div className="card-body p-5">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="badge badge-ghost badge-sm">{u.difficulty}</span>
-                <span className="flex items-center gap-1 text-base-content/50 ml-auto">
-                  <Lock size={12} /> Coming soon
-                </span>
-              </div>
-              <h2 className="card-title text-lg mt-1">{u.title}</h2>
-              <p className="text-sm text-base-content/60">{u.skill}</p>
-            </div>
-          </div>
-        ))}
       </div>
     </div>
   );
@@ -230,7 +211,7 @@ const CaseView: React.FC<{
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="badge badge-info badge-sm">{c.difficulty}</span>
+            <span className={`badge badge-sm ${LEVEL_BADGE[c.difficulty] ?? 'badge-info'}`}>{c.difficulty}</span>
             <span className="badge badge-ghost badge-sm">{c.role}</span>
           </div>
           <h1 className="text-2xl font-bold">{c.title}</h1>
@@ -476,8 +457,8 @@ const EvidenceFiles: React.FC<{ files: Record<string, string>; first: string }> 
       <ul className="menu menu-xs bg-base-300/50 md:border-r border-base-300 p-2">
         {paths.map(p => (
           <li key={p}>
-            <button className={`font-mono justify-between ${p === sel ? 'active' : ''}`} onClick={() => setSel(p)}>
-              <span className="truncate">{p}</span>
+            <button className={`font-mono justify-between ${p === sel ? 'active' : ''}`} title={p} onClick={() => setSel(p)}>
+              <span className="truncate text-left" dir="rtl">{'\u200e' + p.replace(/^\/home\/[^/]+/, '~')}</span>
               <span className="text-base-content/40">{files[p] === BINARY ? 'bin' : files[p].split('\n').length - 1}</span>
             </button>
           </li>

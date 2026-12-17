@@ -118,7 +118,7 @@ function searchPredicate(text: string): Pred {
     if (tok === 'AND') continue;
     if (tok === 'OR') throw new Error('OR is not supported in this practice SIEM yet. Run two searches instead.');
     let p: Pred;
-    const fm = tok.match(/^([\w.]+)(!=|=)(.*)$/);
+    const fm = tok.match(/^([\w.{}]+)(!=|=)(.*)$/);
     if (fm) {
       const [, field, op, rawVal] = fm;
       const re = wildcard(unquote(rawVal));
@@ -148,6 +148,23 @@ export function kvEvent(raw: string, base: { index: string; sourcetype: string; 
   if (!m) return e;
   e.process = m[2];
   for (const kv of m[3].matchAll(/(\w+)=(?:"([^"]*)"|(\S+))/g)) e[kv[1]] = kv[2] ?? kv[3];
+  return e;
+}
+
+/** Parses one JSON log line (like a CloudTrail record), flattening nested fields to dotted names. */
+export function jsonEvent(raw: string, epochMs: number, base: { index: string; sourcetype: string; source: string }): LogEvent {
+  const e: LogEvent = { _time: epochMs, _raw: raw, ...base };
+  const walk = (v: unknown, path: string) => {
+    if (v === null || v === undefined) return;
+    if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}{${i}}`));
+    else if (typeof v === 'object') for (const [k, x] of Object.entries(v as Record<string, unknown>)) walk(x, path ? `${path}.${k}` : k);
+    else e[path] = typeof v === 'number' ? v : String(v);
+  };
+  try {
+    walk(JSON.parse(raw), '');
+  } catch {
+    /* keep the raw line searchable */
+  }
   return e;
 }
 
@@ -182,7 +199,7 @@ export function search(query: string, all: LogEvent[], indexHint = 'linux'): Sea
           break;
         }
         case 'stats': {
-          const m = args.match(/^(count|dc\((\w+)\))(?:\s+as\s+(\w+))?(?:\s+by\s+(.+))?$/i);
+          const m = args.match(/^(count|dc\(([\w.{}]+)\))(?:\s+as\s+(\w+))?(?:\s+by\s+(.+))?$/i);
           if (!m) throw new Error('stats: try  | stats count by src_ip   or   | stats dc(user) by src_ip');
           const dcField = m[2];
           const name = m[3] ?? (dcField ? `dc(${dcField})` : 'count');
@@ -204,7 +221,7 @@ export function search(query: string, all: LogEvent[], indexHint = 'linux'): Sea
           break;
         }
         case 'top': {
-          const m = args.match(/^(?:limit=(\d+)\s+)?(\w+)(?:\s+by\s+\w+)?$/i);
+          const m = args.match(/^(?:limit=(\d+)\s+)?([\w.{}]+)(?:\s+by\s+[\w.]+)?$/i);
           if (!m) throw new Error('top: try  | top src_ip   or   | top limit=5 user');
           const field = m[2];
           const limit = m[1] ? parseInt(m[1], 10) : 10;

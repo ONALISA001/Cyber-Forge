@@ -166,10 +166,11 @@ interface Env {
 const HELP = `Commands you can use (pipes with | work, and so do && and ;):
   ls [-la] [dir]        cd <dir>        pwd        cat <file>...
   head [-n N] [file]    tail [-n N] [file]         wc [-l] [file]
-  grep [-i -v -c -n -o -E] [-A N -B N -C N] <pattern> [file]...
+  grep [-i -v -c -n -o -E -r] [-A N -B N -C N] <pattern> [file or folder]...
   sort [-n -r -u] [-k N] [-t C]     uniq [-c]      cut -d C -f N[,M]
   awk [-F C] '[/regex/] {print $N, ...}' [file]
   sed -n 'Np' / sed -n 'N,Mp' [file]    base64 -d [file]    file <file>
+  Paths can use *, like /var/log/*/*.log, to read several files at once.
   ps aux    whoami    hostname    date    history    clear`;
 
 const commands: Record<string, Cmd> = {
@@ -259,7 +260,7 @@ const commands: Record<string, Cmd> = {
     } catch {
       return fail(`grep: invalid regular expression: ${pattern}`);
     }
-    const many = rest.length > 1;
+    const many = rest.length > 1 || set.has('r') || set.has('R');
     const out: string[] = [];
     let count = 0;
     const scan = (text: string, label: string) => {
@@ -294,7 +295,13 @@ const commands: Record<string, Cmd> = {
     if (rest.length === 0) {
       if (stdin === null) fail('grep: no file given (try: grep "pattern" /var/log/auth.log)');
       scan(stdin!, '(standard input)');
-    } else for (const f of rest) scan(env.read(f, 'grep'), f);
+    } else for (const f of rest) {
+      const path = normalize(f, env.state.cwd, env.home);
+      if ((set.has('r') || set.has('R')) && env.ctx.files[path] === undefined && isDir(env.ctx.files, path)) {
+        const inside = Object.keys(env.ctx.files).filter(k => k.startsWith(path === '/' ? '/' : path + '/') && env.ctx.files[k] !== BINARY).sort();
+        for (const k of inside) scan(env.ctx.files[k], k);
+      } else scan(env.read(f, 'grep'), f);
+    }
     return fromLines(out);
   },
 
@@ -404,7 +411,7 @@ const commands: Record<string, Cmd> = {
     fromLines(
       args.map(a => {
         const c = env.read(a, 'file');
-        if (c === BINARY) return `${a}: ELF 64-bit LSB executable, x86-64, statically linked, stripped`;
+        if (c === BINARY) return /\.(locked|enc)$/i.test(a) ? `${a}: data` : `${a}: ELF 64-bit LSB executable, x86-64, statically linked, stripped`;
         if (/\.eml$/i.test(a) || /^(Return-Path|Received):/m.test(c.slice(0, 300))) return `${a}: SMTP mail, ASCII text`;
         if (/\.html?$/i.test(a)) return `${a}: HTML document, ASCII text`;
         return `${a}: ASCII text`;
@@ -483,6 +490,15 @@ function splitSteps(line: string): { cmd: string; onlyIfOk: boolean }[] {
   return steps.filter(s => s.cmd);
 }
 
+/** Expands a path with * in it (such as /var/log/x/*.log) to the files it matches. Anything else is left alone. */
+function expandGlob(arg: string, ctx: ShellContext, cwd: string, home: string): string[] {
+  if (!arg.includes('*') || !/^[/~.]/.test(arg)) return [arg];
+  const pattern = normalize(arg, cwd, home);
+  const re = new RegExp('^' + pattern.split('*').map(p => p.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*') + '$');
+  const hits = Object.keys(ctx.files).filter(k => re.test(k)).sort();
+  return hits.length ? hits : [arg];
+}
+
 export function run(line: string, ctx: ShellContext, state: ShellState): ShellResult {
   const trimmed = line.trim();
   if (!trimmed) return { out: '' };
@@ -535,7 +551,8 @@ function runOne(trimmed: string, ctx: ShellContext, state: ShellState): ShellRes
 
   try {
     let data: string | null = null;
-    for (const [name, ...args] of parse(trimmed)) {
+    for (const [name, ...raw] of parse(trimmed)) {
+      const args = raw.flatMap(a => expandGlob(a, ctx, state.cwd, home));
       const cmd = commands[name];
       if (!cmd) fail(`${name}: command not found (type help to see what you can use)`);
       data = cmd(args, data, env);
