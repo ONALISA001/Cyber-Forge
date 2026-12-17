@@ -16,6 +16,7 @@ const MyStory = lazy(() => import('./components/MyStory').then((m) => ({ default
 const CommunityResources = lazy(() => import('./components/CommunityResources').then((m) => ({ default: m.CommunityResources })));
 const CyberAwareness = lazy(() => import('./components/CyberAwareness').then((m) => ({ default: m.CyberAwareness })));
 const SecPlusPrep = lazy(() => import('./components/SecPlusPrep').then((m) => ({ default: m.SecPlusPrep })));
+const Investigations = lazy(() => import('./components/Investigations').then((m) => ({ default: m.Investigations })));
 const TerminalEmulator = lazy(() => import('./components/Terminal').then((m) => ({ default: m.TerminalEmulator })));
 
 const PageLoading = () => (
@@ -273,6 +274,7 @@ function App() {
         {page === 'community' && <CommunityResources />}
         {page === 'my-story' && <MyStory />}
         {page === 'cyber-awareness' && <CyberAwareness />}
+        {page === 'investigations' && <Investigations />}
         {page === 'terminal' && <TerminalEmulator />}
         </Suspense>
       </main>
