@@ -1,18 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { LogEvent, search, SearchResult, fmtTime } from '../../cases/spl';
+import type { Workspace } from '../../cases/types';
 
-// Examples teach the syntax without solving the case.
-const EXAMPLES = [
-  'index=linux sourcetype=linux_secure',
-  'index=linux action=failure | stats count by src_ip | sort -count',
-  'index=linux user=alice | table _time action src_ip',
-  'index=linux sourcetype=syslog | top process',
-];
-
-const FIELDS = ['action', 'user', 'src_ip', 'auth_method', 'process', 'command', 'sourcetype'];
-
-export const SiemSearch: React.FC<{ events: LogEvent[] }> = ({ events }) => {
+// Each case's examples teach the syntax without solving the case.
+export const SiemSearch: React.FC<{ events: LogEvent[]; siem: Workspace['siem'] }> = ({ events, siem }) => {
+  const EXAMPLES = siem.examples;
+  const FIELDS = siem.fields;
   const [query, setQuery] = useState(EXAMPLES[0]);
   const [result, setResult] = useState<SearchResult | null>(null);
   const [ran, setRan] = useState('');
@@ -20,7 +14,7 @@ export const SiemSearch: React.FC<{ events: LogEvent[] }> = ({ events }) => {
   const runSearch = (q = query) => {
     setQuery(q);
     setRan(q);
-    setResult(search(q, events));
+    setResult(search(q, events, siem.indexHint));
   };
 
   const fieldValues = useMemo(() => {
@@ -31,13 +25,13 @@ export const SiemSearch: React.FC<{ events: LogEvent[] }> = ({ events }) => {
       out[f] = [...s].slice(0, 8);
     }
     return out;
-  }, [events]);
+  }, [events, FIELDS]);
 
   return (
     <div className="rounded-xl border border-base-300 bg-base-200 overflow-hidden">
       <div className="px-4 py-2 bg-base-300 text-xs text-base-content/60 flex justify-between">
-        <span>Practice SIEM · Splunk-style search · {events.length.toLocaleString()} events from web-prod-01</span>
-        <span>Time range: Nov 13 00:00 – Nov 14 09:45</span>
+        <span>Practice SIEM · Splunk-style search · {events.length.toLocaleString()} events from {siem.label}</span>
+        <span>Time range: {siem.timeRange}</span>
       </div>
       <div className="p-3 space-y-3">
         <form

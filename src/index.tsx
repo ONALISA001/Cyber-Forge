@@ -59,6 +59,8 @@ function saveProgress(p: ProgressData) {
 function App() {
   const [page, setPage] = useState<Page>('landing');
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  // Set when a case's clue opens a lesson, so Back returns to the case.
+  const [lessonFromCase, setLessonFromCase] = useState<string | null>(null);
   const [progress, setProgress] = useState<ProgressData>(loadProgress);
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -166,6 +168,14 @@ function App() {
 
   const openCourse = useCallback((id: string) => {
     setSelectedCourseId(id);
+    setLessonFromCase(null);
+    setPage('course-detail');
+    setSidebarOpen(false);
+  }, []);
+
+  const openLesson = useCallback((courseId: string, module: string) => {
+    setSelectedCourseId(courseId);
+    setLessonFromCase(module);
     setPage('course-detail');
     setSidebarOpen(false);
   }, []);
@@ -247,8 +257,10 @@ function App() {
             courseId={selectedCourseId}
             progress={progress}
             onComplete={completeCourse}
-            onBack={() => navigate('learning-paths')}
+            onBack={() => navigate(lessonFromCase ? 'investigations' : 'learning-paths')}
             onVideoWatched={markVideoWatched}
+            focusModule={lessonFromCase ?? undefined}
+            backLabel={lessonFromCase ? 'Back to the case' : undefined}
           />
         )}
         {page === 'labs' && (
@@ -274,7 +286,9 @@ function App() {
         {page === 'community' && <CommunityResources />}
         {page === 'my-story' && <MyStory />}
         {page === 'cyber-awareness' && <CyberAwareness />}
-        {page === 'investigations' && <Investigations />}
+        {page === 'investigations' && (
+          <Investigations progress={progress} onOpenLesson={openLesson} onOpenCourse={openCourse} />
+        )}
         {page === 'terminal' && <TerminalEmulator />}
         </Suspense>
       </main>

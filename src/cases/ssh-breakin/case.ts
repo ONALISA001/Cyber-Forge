@@ -1,38 +1,42 @@
-import { ATTACKER_IP, MINER_PATH, NEW_USER, NOISY_IP, SECOND_IP, countedFacts } from './evidence';
+import { ATTACKER_IP, HOST, MINER_PATH, NEW_USER, NOISY_IP, SECOND_IP, countedFacts, getEvidence, toDate } from './evidence';
+import { InvestigationCase, Workspace, exact, norm } from '../types';
+import { toEvent } from '../spl';
 
-export interface CaseQuestion {
-  id: string;
-  prompt: string;
-  kind: 'text' | 'choice';
-  choices?: string[];
-  placeholder?: string;
-  points: number;
-  hint: string;
-  check: (answer: string) => boolean;
-  /** Shown once answered or revealed. */
-  answer: string;
-  explanation: string;
+function workspace(): Workspace {
+  const ev = getEvidence();
+  return {
+    files: ev.files,
+    events: ev.logs.map(l => toEvent(l.raw, l.sourcetype, toDate(l.t).getTime())),
+    user: 'analyst',
+    host: HOST,
+    startDir: '/home/analyst',
+    banner: [
+      `Connected to ${HOST} (read-only evidence copy).`,
+      'Your ticket and the process list are in this folder. Type ls to see them, or help for commands.',
+      '',
+    ],
+    ps: ev.files['/home/analyst/ps_aux_0945.txt'],
+    date: 'Sat Nov 14 09:52:10 UTC 2026',
+    lsDate: 'Nov 14 09:45',
+    tips: [
+      '  grep "Failed password" /var/log/auth.log | wc -l',
+      "  grep \"Failed password\" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head",
+    ].join('\n'),
+    firstFile: '/home/analyst/ticket.txt',
+    siem: {
+      label: `${HOST}`,
+      timeRange: 'Nov 13 00:00 – Nov 14 09:45',
+      indexHint: 'linux',
+      examples: [
+        'index=linux sourcetype=linux_secure',
+        'index=linux action=failure | stats count by src_ip | sort -count',
+        'index=linux user=alice | table _time action src_ip',
+        'index=linux sourcetype=syslog | top process',
+      ],
+      fields: ['action', 'user', 'src_ip', 'auth_method', 'process', 'command', 'sourcetype'],
+    },
+  };
 }
-
-export interface InvestigationCase {
-  id: string;
-  title: string;
-  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
-  role: string;
-  minutes: number;
-  skills: string[];
-  summary: string;
-  ticket: { id: string; priority: string; opened: string; reporter: string; body: string };
-  startHere: string[];
-  questions: CaseQuestion[];
-  timeline: { time: string; what: string; evidence: string }[];
-  report: { heading: string; body: string }[];
-  lessons: string[];
-  practiceNext: { name: string; url: string; why: string }[];
-}
-
-const norm = (s: string) => s.trim().toLowerCase().replace(/^["'`]+|["'`]+$/g, '').replace(/\s+/g, ' ');
-const exact = (...ok: string[]) => (a: string) => ok.map(norm).includes(norm(a));
 
 export function sshBreakinCase(): InvestigationCase {
   const { attackerFailures } = countedFacts();
@@ -44,6 +48,7 @@ export function sshBreakinCase(): InvestigationCase {
     role: 'SOC Analyst (Tier 1)',
     minutes: 45,
     skills: ['Linux logs', 'grep and pipes', 'SIEM searches', 'Timeline building', 'MITRE ATT&CK'],
+    prerequisites: ['os-basics', 'intro-cybersec'],
     summary: 'A production web server is stuck at 100% CPU. Work out what is running, how it got there, and what else the attacker did.',
     ticket: {
       id: 'INC-20481',
@@ -69,6 +74,7 @@ export function sshBreakinCase(): InvestigationCase {
         placeholder: '/path/to/program',
         points: 10,
         hint: 'Look at the %CPU column in ps_aux_0945.txt. Two processes are called kswapd0, but only one is real: the real one is a kernel thread, shown in [brackets] and owned by root.',
+        learn: { courseId: 'os-basics', module: 'Process & Service Management' },
         check: a => norm(a).replace(/\/+$/, '') === MINER_PATH,
         answer: MINER_PATH,
         explanation:
@@ -81,6 +87,7 @@ export function sshBreakinCase(): InvestigationCase {
         placeholder: 'username',
         points: 10,
         hint: 'The first column of ps aux is the user that owns the process.',
+        learn: { courseId: 'os-basics', module: 'Process & Service Management' },
         check: exact('deploy'),
         answer: 'deploy',
         explanation: 'deploy is the account the CI pipeline uses to ship code. It should never run anything from /tmp.',
@@ -92,6 +99,7 @@ export function sshBreakinCase(): InvestigationCase {
         placeholder: '0.0.0.0',
         points: 10,
         hint: 'Search auth.log for successful logins to the account: grep "Accepted" /var/log/auth.log | grep deploy. The CI server (10.20.8.30) always logs in with a key. Which login is different?',
+        learn: { courseId: 'os-basics', module: 'System Logging Basics' },
         check: exact(ATTACKER_IP),
         answer: ATTACKER_IP,
         explanation: `Every normal deploy login comes from the CI server 10.20.8.30 with "Accepted publickey". One login came from ${ATTACKER_IP} with "Accepted password", which this account never uses.`,
@@ -108,6 +116,7 @@ export function sshBreakinCase(): InvestigationCase {
         ],
         points: 10,
         hint: `Count how many times ${ATTACKER_IP} appears with "Failed password" before its successful login.`,
+        learn: { courseId: 'intro-cybersec', module: 'Common Attack Vectors' },
         check: a => a.startsWith('They guessed'),
         answer: 'They guessed the password by trying many over SSH',
         explanation: `${ATTACKER_IP} tried a few common usernames, then ran a password list against deploy until one worked. A stolen key would show "Accepted publickey", not "Accepted password" after a run of failures.`,
@@ -119,6 +128,7 @@ export function sshBreakinCase(): InvestigationCase {
         placeholder: 'HH:MM:SS',
         points: 10,
         hint: `grep "Accepted password" /var/log/auth.log | grep ${ATTACKER_IP}`,
+        learn: { courseId: 'os-basics', module: 'System Logging Basics' },
         check: a => /^0?3:07:52$/.test(norm(a).replace(/^nov 14 /, '')),
         answer: '03:07:52 (Nov 14)',
         explanation: 'This is the moment the incident really started, and it is the anchor for the timeline in your report.',
@@ -130,6 +140,7 @@ export function sshBreakinCase(): InvestigationCase {
         placeholder: 'number',
         points: 15,
         hint: `Count lines that contain both "Failed password" and the IP: grep "Failed password" /var/log/auth.log | grep -c "${ATTACKER_IP} ". The space after the IP stops it matching longer IPs.`,
+        learn: { courseId: 'os-basics', module: 'Linux Terminal Mastery' },
         check: a => norm(a).replace(/,/g, '') === String(attackerFailures),
         answer: String(attackerFailures),
         explanation: `${attackerFailures} failures in about 27 minutes. That is easy to alert on, but only if someone is watching for many failures followed by a success from the same IP.`,
@@ -141,6 +152,7 @@ export function sshBreakinCase(): InvestigationCase {
         placeholder: 'username',
         points: 10,
         hint: 'Look at what deploy did with sudo after logging in: grep "sudo" /var/log/auth.log | grep deploy. You can also check /etc/passwd.',
+        learn: { courseId: 'os-basics', module: 'Linux Fundamentals' },
         check: exact(NEW_USER),
         answer: NEW_USER,
         explanation: `They named it ${NEW_USER} so it looks like it belongs there, gave it a password and added it to the sudo group, so it has full admin rights.`,
@@ -152,6 +164,7 @@ export function sshBreakinCase(): InvestigationCase {
         placeholder: '0.0.0.0',
         points: 10,
         hint: `grep "Accepted" /var/log/auth.log | grep ${NEW_USER}`,
+        learn: { courseId: 'siem-log-analysis', module: 'Incident Investigation with SIEM' },
         check: exact(SECOND_IP),
         answer: SECOND_IP,
         explanation: `The attacker came back at 03:58 from a different address, ${SECOND_IP}, and read /etc/shadow, the file of password hashes. Blocking only the first IP would not have kept them out.`,
@@ -163,6 +176,7 @@ export function sshBreakinCase(): InvestigationCase {
         choices: ['A cron job that runs it every 5 minutes', 'A systemd service', 'A line in .bashrc', 'An extra SSH key'],
         points: 5,
         hint: 'Search /var/log/syslog for the program’s path, or look at /var/spool/cron/crontabs/.',
+        learn: { courseId: 'os-basics', module: 'Process & Service Management' },
         check: a => a.startsWith('A cron job'),
         answer: 'A cron job that runs it every 5 minutes',
         explanation: 'If you only kill the process, cron starts it again within 5 minutes. The crontab entry has to go too.',
@@ -174,6 +188,7 @@ export function sshBreakinCase(): InvestigationCase {
         placeholder: 'T....',
         points: 10,
         hint: 'Search attack.mitre.org for "Brute Force". Guessing passwords for one account has its own sub-technique.',
+        learn: { courseId: 'threat-intel', module: 'MITRE ATT&CK Framework' },
         check: a => /^t1110(\.001)?$/.test(norm(a)),
         answer: 'T1110.001 (Brute Force: Password Guessing)',
         explanation: 'T1110 is Brute Force. T1110.001, Password Guessing, is the precise one: many passwords against one account. Writing the ID in your report lets other teams match it to their detections.',
@@ -190,6 +205,18 @@ export function sshBreakinCase(): InvestigationCase {
       { time: '03:16:40', what: 'Logs out. The miner keeps running.', evidence: 'auth.log' },
       { time: '03:58:14', what: `Logs in as ${NEW_USER} from ${SECOND_IP} and reads /etc/shadow.`, evidence: 'auth.log' },
       { time: '09:38', what: 'CPU alert ticket opened. Six and a half hours after the break-in.', evidence: 'ticket' },
+    ],
+    reportPlaceholder: 'Summary: On Nov 14 at … an attacker …',
+    reportChecklist: [
+      { label: 'Says how they got in (password guessing / brute force)', test: t => /brute|guess/.test(t) },
+      { label: 'Gives the attacker IP addresses', test: t => t.includes(ATTACKER_IP) && t.includes(SECOND_IP) },
+      { label: 'Gives the time it started (03:07)', test: t => /0?3:07/.test(t) },
+      { label: 'Names the accounts involved (deploy, sysbackup)', test: t => t.includes('deploy') && t.includes(NEW_USER) },
+      { label: 'Mentions the cron job that restarts the miner', test: t => t.includes('cron') },
+      {
+        label: 'Recommends turning off SSH password login',
+        test: t => /(disable|turn(ing)? off|switch off|block|no) (ssh )?password|passwordauthentication|key[- ]only|keys only|password (auth|login)/.test(t),
+      },
     ],
     report: [
       {
@@ -228,5 +255,6 @@ export function sshBreakinCase(): InvestigationCase {
       { name: 'Blue Team Labs Online', url: 'https://blueteamlabs.online/', why: 'Free investigation challenges in the same style, with real files.' },
       { name: 'Splunk Boss of the SOC (BOTS)', url: 'https://github.com/splunk/botsv3', why: 'A large real-world dataset to practise SIEM searches on.' },
     ],
+    workspace,
   };
 }

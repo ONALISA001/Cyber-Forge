@@ -14,8 +14,8 @@ export const ADMIN_IP = '10.20.4.15';
 export const MINER_PATH = '/tmp/.x/kswapd0';
 export const NEW_USER = 'sysbackup';
 
-/** A file that exists but can't be printed (like a real binary). */
-export const BINARY = '\u0000BINARY';
+import { BINARY } from '../types';
+export { BINARY };
 
 export interface Evidence {
   files: Record<string, string>;

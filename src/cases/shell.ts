@@ -2,7 +2,7 @@
 // the case's files, and pipes work, so `grep ... | sort | uniq -c` finds the
 // same things it would on a real Linux server.
 
-import { BINARY } from './ssh-breakin/evidence';
+import { BINARY } from './types';
 
 export interface ShellState {
   cwd: string;
@@ -15,6 +15,11 @@ export interface ShellContext {
   host: string;
   /** Output of `ps aux`, if the case has one. */
   ps?: string;
+  /** What `date` prints and the date `ls -l` shows. */
+  date?: string;
+  lsDate?: string;
+  /** Example commands shown at the end of `help`. */
+  tips?: string;
 }
 
 export interface ShellResult {
@@ -158,24 +163,22 @@ interface Env {
   inputs: (paths: string[], stdin: string | null, cmd: string) => string;
 }
 
-const HELP = `Commands you can use (pipes with | work):
+const HELP = `Commands you can use (pipes with | work, and so do && and ;):
   ls [-la] [dir]        cd <dir>        pwd        cat <file>...
   head [-n N] [file]    tail [-n N] [file]         wc [-l] [file]
-  grep [-i -v -c -n -o -E] <pattern> [file]...
+  grep [-i -v -c -n -o -E -r] [-A N -B N -C N] <pattern> [file or folder]...
   sort [-n -r -u] [-k N] [-t C]     uniq [-c]      cut -d C -f N[,M]
   awk [-F C] '[/regex/] {print $N, ...}' [file]
-  ps aux    whoami    hostname    date    history    clear
-
-Tips:
-  grep "Failed password" /var/log/auth.log | wc -l
-  grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head`;
+  sed -n 'Np' / sed -n 'N,Mp' [file]    base64 -d [file]    file <file>
+  Paths can use *, like /var/log/*/*.log, to read several files at once.
+  ps aux    whoami    hostname    date    history    clear`;
 
 const commands: Record<string, Cmd> = {
-  help: () => HELP + '\n',
+  help: (_a, _s, env) => HELP + (env.ctx.tips ? `\n\nTips:\n${env.ctx.tips}` : '') + '\n',
   pwd: (_a, _s, env) => env.state.cwd + '\n',
   whoami: (_a, _s, env) => env.ctx.user + '\n',
   hostname: (_a, _s, env) => env.ctx.host + '\n',
-  date: () => 'Sat Nov 14 09:52:10 UTC 2026\n',
+  date: (_a, _s, env) => (env.ctx.date ?? 'Sat Nov 14 09:52:10 UTC 2026') + '\n',
   history: (_a, _s, env) => fromLines(env.state.history.map((h, i) => `${String(i + 1).padStart(5)}  ${h}`)),
   echo: args => args.join(' ') + '\n',
 
@@ -196,7 +199,7 @@ const commands: Record<string, Cmd> = {
     for (const t of targets) {
       const path = normalize(t, env.state.cwd, env.home);
       if (env.ctx.files[path] !== undefined) {
-        out.push(long ? longLine(path.split('/').pop()!, false, env.ctx.files[path]) : t);
+        out.push(long ? longLine(path.split('/').pop()!, false, env.ctx.files[path], env.ctx.lsDate) : t);
         continue;
       }
       if (!isDir(env.ctx.files, path)) fail(`ls: cannot access '${t}': No such file or directory`);
@@ -204,8 +207,8 @@ const commands: Record<string, Cmd> = {
       const entries = listDir(env.ctx.files, path).filter(([n]) => all || !n.startsWith('.'));
       if (long) {
         out.push(`total ${entries.length * 4}`);
-        if (all) out.push(longLine('.', true, ''), longLine('..', true, ''));
-        for (const [n, d] of entries) out.push(longLine(n, d, d ? '' : env.ctx.files[`${path === '/' ? '' : path}/${n}`]));
+        if (all) out.push(longLine('.', true, '', env.ctx.lsDate), longLine('..', true, '', env.ctx.lsDate));
+        for (const [n, d] of entries) out.push(longLine(n, d, d ? '' : env.ctx.files[`${path === '/' ? '' : path}/${n}`], env.ctx.lsDate));
       } else out.push(entries.map(([n, d]) => (d ? n + '/' : n)).join('  '));
     }
     return fromLines(out.filter(l => l !== ''));
@@ -244,8 +247,10 @@ const commands: Record<string, Cmd> = {
   },
 
   grep: (args, stdin, env) => {
-    const { set, values, rest } = flags(args, ['e']);
+    const { set, values, rest } = flags(args, ['e', 'A', 'B', 'C']);
     const pattern = values.e ?? rest.shift();
+    const after = parseInt(values.A ?? values.C ?? '0', 10) || 0;
+    const before = parseInt(values.B ?? values.C ?? '0', 10) || 0;
     if (pattern === undefined) fail('Usage: grep [OPTION]... PATTERNS [FILE]...');
     const extended = set.has('E');
     let re: RegExp;
@@ -255,12 +260,20 @@ const commands: Record<string, Cmd> = {
     } catch {
       return fail(`grep: invalid regular expression: ${pattern}`);
     }
-    const many = rest.length > 1;
+    const many = rest.length > 1 || set.has('r') || set.has('R');
     const out: string[] = [];
     let count = 0;
     const scan = (text: string, label: string) => {
       let c = 0;
-      toLines(text).forEach((line, i) => {
+      const lines = toLines(text);
+      let lastShown = -1;
+      const show = (i: number, sep: string) => {
+        if (i <= lastShown) return;
+        if ((after || before) && lastShown >= 0 && i > lastShown + 1) out.push('--');
+        out.push((many ? label + sep : '') + (set.has('n') ? `${i + 1}${sep}` : '') + lines[i]);
+        lastShown = i;
+      };
+      lines.forEach((line, i) => {
         re.lastIndex = 0;
         const hit = re.test(line);
         if (hit === set.has('v')) return;
@@ -270,6 +283,10 @@ const commands: Record<string, Cmd> = {
         if (set.has('o') && !set.has('v')) {
           re.lastIndex = 0;
           for (const m of line.matchAll(re)) if (m[0]) out.push(prefix + m[0]);
+        } else if (after || before) {
+          for (let j = Math.max(0, i - before); j < i; j++) show(j, '-');
+          show(i, ':');
+          for (let j = i + 1; j <= Math.min(lines.length - 1, i + after); j++) show(j, '-');
         } else out.push(prefix + line);
       });
       if (set.has('c')) out.push((many ? label + ':' : '') + c);
@@ -278,7 +295,13 @@ const commands: Record<string, Cmd> = {
     if (rest.length === 0) {
       if (stdin === null) fail('grep: no file given (try: grep "pattern" /var/log/auth.log)');
       scan(stdin!, '(standard input)');
-    } else for (const f of rest) scan(env.read(f, 'grep'), f);
+    } else for (const f of rest) {
+      const path = normalize(f, env.state.cwd, env.home);
+      if ((set.has('r') || set.has('R')) && env.ctx.files[path] === undefined && isDir(env.ctx.files, path)) {
+        const inside = Object.keys(env.ctx.files).filter(k => k.startsWith(path === '/' ? '/' : path + '/') && env.ctx.files[k] !== BINARY).sort();
+        for (const k of inside) scan(env.ctx.files[k], k);
+      } else scan(env.read(f, 'grep'), f);
+    }
     return fromLines(out);
   },
 
@@ -388,20 +411,56 @@ const commands: Record<string, Cmd> = {
     fromLines(
       args.map(a => {
         const c = env.read(a, 'file');
-        return `${a}: ${c === BINARY ? 'ELF 64-bit LSB executable, x86-64, statically linked, stripped' : 'ASCII text'}`;
+        if (c === BINARY) return /\.(locked|enc)$/i.test(a) ? `${a}: data` : `${a}: ELF 64-bit LSB executable, x86-64, statically linked, stripped`;
+        if (/\.eml$/i.test(a) || /^(Return-Path|Received):/m.test(c.slice(0, 300))) return `${a}: SMTP mail, ASCII text`;
+        if (/\.html?$/i.test(a)) return `${a}: HTML document, ASCII text`;
+        return `${a}: ASCII text`;
       }),
     ),
+
+  sed: (args, stdin, env) => {
+    const { set, rest } = flags(args);
+    const script = rest.shift();
+    const m = script?.match(/^(\d+)(?:,(\d+|\$))?p$/);
+    if (!set.has('n') || !m) fail("sed: this practice shell supports printing lines: sed -n '5p' file  or  sed -n '10,20p' file");
+    const lines = toLines(env.inputs(rest, stdin, 'sed'));
+    const from = parseInt(m![1], 10);
+    const to = m![2] === undefined ? from : m![2] === '$' ? lines.length : parseInt(m![2], 10);
+    return fromLines(lines.slice(from - 1, to));
+  },
+
+  base64: (args, stdin, env) => {
+    const { set, rest } = flags(args);
+    const text = env.inputs(rest, stdin, 'base64');
+    if (set.has('d')) {
+      const clean = text.replace(/\s+/g, '');
+      if (/[^A-Za-z0-9+/=_-]/.test(clean)) fail('base64: invalid input (only feed it the encoded block, not the headers around it)');
+      try {
+        const bin = atob(clean.replace(/-/g, '+').replace(/_/g, '/'));
+        const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+        const out = new TextDecoder().decode(bytes);
+        return out.endsWith('\n') ? out : out + '\n';
+      } catch {
+        return fail('base64: invalid input');
+      }
+    }
+    const bytes = new TextEncoder().encode(text);
+    let bin = '';
+    bytes.forEach(b => (bin += String.fromCharCode(b)));
+    return (btoa(bin).match(/.{1,76}/g) ?? []).join('\n') + '\n';
+  },
 
   sudo: () => fail('sudo: you are investigating, so this shell is read-only. Look, but do not change anything.'),
 };
 for (const c of ['rm', 'mv', 'cp', 'kill', 'pkill', 'chmod', 'chown', 'touch', 'mkdir', 'nano', 'vi', 'vim', 'crontab', 'systemctl', 'userdel', 'passwd'])
   commands[c] = () => fail(`${c}: this shell is read-only. In a real incident you preserve evidence before changing anything.`);
 for (const c of ['wget', 'curl', 'ssh', 'scp', 'ping', 'nc'])
-  commands[c] = () => fail(`${c}: network access is disabled on this evidence copy.`);
+  commands[c] = () =>
+    fail(`${c}: network access is disabled on this evidence copy. To look at a suspicious link safely, analysts use a sandbox such as urlscan.io, never their own browser.`);
 
-function longLine(name: string, dir: boolean, content: string) {
+function longLine(name: string, dir: boolean, content: string, date = 'Nov 14 09:45') {
   const size = dir ? 4096 : content === BINARY ? 2847216 : content.length;
-  return `${dir ? 'drwxr-xr-x' : '-rw-r-----'} 1 root root ${String(size).padStart(8)} Nov 14 09:45 ${name}`;
+  return `${dir ? 'drwxr-xr-x' : '-rw-r-----'} 1 root root ${String(size).padStart(8)} ${date} ${name}`;
 }
 
 // ─── Running ────────────────────────────────────────────────────────────────
@@ -429,6 +488,15 @@ function splitSteps(line: string): { cmd: string; onlyIfOk: boolean }[] {
   }
   steps.push({ cmd: cur.trim(), onlyIfOk: nextOnlyIfOk });
   return steps.filter(s => s.cmd);
+}
+
+/** Expands a path with * in it (such as /var/log/x/*.log) to the files it matches. Anything else is left alone. */
+function expandGlob(arg: string, ctx: ShellContext, cwd: string, home: string): string[] {
+  if (!arg.includes('*') || !/^[/~.]/.test(arg)) return [arg];
+  const pattern = normalize(arg, cwd, home);
+  const re = new RegExp('^' + pattern.split('*').map(p => p.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*') + '$');
+  const hits = Object.keys(ctx.files).filter(k => re.test(k)).sort();
+  return hits.length ? hits : [arg];
 }
 
 export function run(line: string, ctx: ShellContext, state: ShellState): ShellResult {
@@ -483,7 +551,8 @@ function runOne(trimmed: string, ctx: ShellContext, state: ShellState): ShellRes
 
   try {
     let data: string | null = null;
-    for (const [name, ...args] of parse(trimmed)) {
+    for (const [name, ...raw] of parse(trimmed)) {
+      const args = raw.flatMap(a => expandGlob(a, ctx, state.cwd, home));
       const cmd = commands[name];
       if (!cmd) fail(`${name}: command not found (type help to see what you can use)`);
       data = cmd(args, data, env);
