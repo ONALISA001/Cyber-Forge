@@ -119,6 +119,7 @@ export type Page =
   | 'my-story'
   | 'cyber-awareness'
   | 'secplus-prep'    // NEW: Security+ question bank page
+  | 'investigations'
   | 'terminal';
 
 // ── Security+ Question Bank ────────────────────────────────────────────────

@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   Target,
   Terminal,
+  FolderSearch,
   LogIn,
   LogOut,
 } from 'lucide-react';
@@ -39,6 +40,7 @@ const navItems: {
   { page: 'dashboard',      label: 'Dashboard',        icon: <LayoutDashboard size={18} />, requiresAuth: true },
   { page: 'learning-paths', label: 'Learning Paths',   icon: <Map size={18} />,             requiresAuth: true },
   { page: 'labs',           label: 'Labs Library',     icon: <FlaskConical size={18} />,    requiresAuth: true },
+  { page: 'investigations', label: 'Investigations',   icon: <FolderSearch size={18} />,    requiresAuth: true, badge: 'New' },
   { page: 'certifications', label: 'Certifications',   icon: <Award size={18} />,           requiresAuth: true },
   { page: 'secplus-prep',   label: 'Security+ Prep',   icon: <Target size={18} />,          requiresAuth: true, badge: '150+' },
   { page: 'career-toolkit', label: 'Career Toolkit',   icon: <Briefcase size={18} />,       requiresAuth: true },
