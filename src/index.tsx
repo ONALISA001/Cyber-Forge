@@ -197,6 +197,7 @@ function App() {
           onGetStarted={handleGetStarted}
           onLogin={() => setAuthMode('login')}
           onLogout={handleLogout}
+          onStaySafe={() => navigate('cyber-awareness')}
         />
         {authModal}
       </>

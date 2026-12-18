@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, ChevronRight, Lock, BookOpen, Award, Terminal, LogIn, LogOut } from 'lucide-react';
+import { Shield, ChevronRight, Lock, BookOpen, Award, Terminal, LogIn, LogOut, ShieldAlert } from 'lucide-react';
 
 interface LandingPageProps {
   isLoggedIn: boolean;
@@ -7,9 +7,11 @@ interface LandingPageProps {
   onGetStarted: () => void;
   onLogin: () => void;
   onLogout: () => void;
+  /** Opens the Stay Safe guide, which works without an account. */
+  onStaySafe: () => void;
 }
 
-export const LandingPage: React.FC<LandingPageProps> = ({ isLoggedIn, userName, onGetStarted, onLogin, onLogout }) => {
+export const LandingPage: React.FC<LandingPageProps> = ({ isLoggedIn, userName, onGetStarted, onLogin, onLogout, onStaySafe }) => {
 
   return (
     <div data-theme="dark" className="min-h-screen bg-base-100 overflow-y-auto">
@@ -52,6 +54,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ isLoggedIn, userName, 
           )}
         </div>
         <p className="text-sm text-base-content/40">100% Free — No credit card required</p>
+
+        {/* Stay Safe: open to everyone */}
+        <div className="mt-10 max-w-xl mx-auto p-4 rounded-xl border border-warning/30 bg-warning/5 flex flex-col sm:flex-row items-center gap-4 text-left">
+          <ShieldAlert size={28} className="text-warning shrink-0" />
+          <div className="flex-1">
+            <p className="font-semibold text-base-content">Not here to study? Stay safe on your phone</p>
+            <p className="text-sm text-base-content/60">
+              A free guide to M-Pesa scams, fake messages and stolen phones, with a practice phone to test yourself.
+              No account needed.
+            </p>
+          </div>
+          <button className="btn btn-warning btn-sm gap-1 whitespace-nowrap" onClick={onStaySafe}>
+            Open the guide <ChevronRight size={16} />
+          </button>
+        </div>
       </div>
 
       {/* Tiers */}
